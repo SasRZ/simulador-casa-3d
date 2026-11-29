@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { CFG } from './config.js';
 import {
   WALLS, WINDOWS, SLIDER, DOORS, WARDROBES, FLOORS, TILED, INTERIOR, CLADDING, CEILINGS, LOW_CEILINGS, FASCIAS,
-  SPOTS, LOW_SPOT_ROOMS, GRILLES, ROOFS, ACCENTS, DRESS_CHAIR,
+  SPOTS, LOW_SPOT_ROOMS, GRILLES, ROOFS, ACCENTS,
 } from './plan.js';
 import { floorMaterial } from './materials.js';
 import { box, rectXZ, wallPieces, prism, angleOf, shortAngleDelta } from './helpers.js';
@@ -137,7 +137,6 @@ export function buildDwelling(ctx) {
   buildSlider(ctx, SLIDER);
   DOORS.forEach((d) => buildDoor(ctx, d));
   WARDROBES.forEach((w) => buildWardrobe(ctx, w));
-  if (DRESS_CHAIR) buildDressingChair(ctx, DRESS_CHAIR);
 
   // ---------------- Rejillas de climatización ----------------
   GRILLES.forEach(([x, z, len, ori]) => {
@@ -361,20 +360,6 @@ function buildWardrobe(ctx, w) {
   if (w.optional) ctx.dynColliders.push({ box: { x0: w.x0, z0: w.z0, x1: w.x1, z1: w.z1 }, fn: () => root.visible });
   else ctx.colliders.push({ x0: w.x0, z0: w.z0, x1: w.x1, z1: w.z1 });
   if (w.bench) buildDressingBench(ctx, w, root);
-}
-
-// Sillón pequeño para vestirse (opción 3B), de espaldas al tabique del baño, mirando al oeste.
-function buildDressingChair(ctx, { x, z }) {
-  const { M, G } = ctx;
-  const g = new THREE.Group(); g.name = 'sillón del vestidor'; g.position.set(x, 0, z); G.structure.add(g);
-  const fabric = new THREE.MeshStandardMaterial({ color: 0xb9a48a, roughness: 0.95 });
-  const W = 0.62, D = 0.62;                       // x: fondo (respaldo al este), z: ancho
-  g.add(box(-D / 2 + 0.06, 0.38, -W / 2 + 0.07, D / 2 - 0.08, 0.48, W / 2 - 0.07, fabric));   // asiento
-  g.add(box(D / 2 - 0.16, 0.38, -W / 2 + 0.02, D / 2 - 0.02, 0.86, W / 2 - 0.02, fabric));     // respaldo
-  [-1, 1].forEach((s) => g.add(box(-D / 2 + 0.04, 0.38, s > 0 ? W / 2 - 0.08 : -W / 2, D / 2 - 0.02, 0.62, s > 0 ? W / 2 : -W / 2 + 0.08, fabric)));   // brazos
-  [[-D / 2 + 0.06, -W / 2 + 0.04], [-D / 2 + 0.06, W / 2 - 0.07], [D / 2 - 0.09, -W / 2 + 0.04], [D / 2 - 0.09, W / 2 - 0.07]].forEach(([px, pz]) => g.add(box(px, 0, pz, px + 0.03, 0.38, pz + 0.03, M.wood)));
-  g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
-  ctx.colliders.push({ x0: x - D / 2, z0: z - W / 2, x1: x + D / 2, z1: z + W / 2 });
 }
 
 // Alternativa al armario opcional: banco tapizado para vestirse y espejo de cuerpo entero en la pared.
