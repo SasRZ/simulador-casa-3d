@@ -79,6 +79,69 @@ function altKitchen(ctx, { base, upper, tall, splash, top }) {
   base(10.13, 17.35, 10.726, zs, 'w');
   splash(10.71, 17.35, 10.726, zs);
   upper(10.726 - K.upperDepth, 18.25, 10.726, zs);
+  buildPantry(ctx);
+}
+
+// Armarios altos opcionales en la pared este, de la esquina norte hasta la columna del
+// frigorífico (z 14,754..16,75, ~2 m): una despensa con dos puertas y un desayunador
+// con puertas escamoteables abiertas (encimera, cafetera, tostadora, hervidor y balda).
+function buildPantry(ctx) {
+  const { M, G } = ctx;
+  const K = CFG.kitchen, g = new THREE.Group(); g.name = 'despensa y desayunador'; g.visible = false; G.kitchen.add(g);
+  const X0 = 10.08, X1 = 10.726, Z0 = 14.754, Z1 = 16.75, ZM = (Z0 + Z1) / 2, H = K.tallH, f = X0;   // frente hacia el oeste
+  const handle = (z, y0, y1) => g.add(box(f - 0.035, y0, z - 0.008, f - 0.015, y1, z + 0.008, M.inox));
+  const doorLines = (z0, z1, y0, y1) => {        // juntas entre puertas (ranura oscura)
+    g.add(box(f - 0.003, y0, z0, f + 0.001, y1, z0 + 0.004, M.cabinetDark));
+    g.add(box(f - 0.003, y0, z1 - 0.004, f + 0.001, y1, z1, M.cabinetDark));
+  };
+  const despensa = (z0, z1) => {
+    g.add(box(X0, 0.10, z0, X1, H, z1, M.cabinet));
+    g.add(box(X0 + 0.06, 0, z0, X1, 0.10, z1, M.cabinetDark));
+    const zc = (z0 + z1) / 2;
+    doorLines(z0, z1, 0.10, H); g.add(box(f - 0.003, 0.10, zc - 0.002, f + 0.001, H, zc + 0.002, M.cabinetDark));
+    handle(zc - 0.05, 0.95, 1.45); handle(zc + 0.05, 0.95, 1.45);
+  };
+  const desayunador = (z0, z1) => {
+    const yb = K.baseH, yt = yb + K.counterT, yu = 1.95;
+    // bajo con dos puertas y encimera
+    g.add(box(X0, 0.10, z0, X1, yb, z1, M.cabinet)); g.add(box(X0 + 0.06, 0, z0, X1, 0.10, z1, M.cabinetDark));
+    const zc = (z0 + z1) / 2; doorLines(z0, z1, 0.10, yb); g.add(box(f - 0.003, 0.10, zc - 0.002, f + 0.001, yb, zc + 0.002, M.cabinetDark));
+    handle(zc - 0.05, yb - 0.25, yb - 0.08); handle(zc + 0.05, yb - 0.25, yb - 0.08);
+    g.add(box(X0 - 0.01, yb, z0, X1, yt, z1, M.worktop));
+    // hueco: fondo alicatado, costados, techo y balda
+    g.add(box(X1 - 0.02, yt, z0, X1, yu, z1, M.tileKitchen));
+    g.add(box(X0, yt, z0, X1, yu, z0 + 0.03, M.cabinet)); g.add(box(X0, yt, z1 - 0.03, X1, yu, z1, M.cabinet));
+    g.add(box(X0 + 0.25, 1.48, z0 + 0.03, X1 - 0.02, 1.50, z1 - 0.03, M.cabinet));
+    // puertas escamoteables metidas en los costados (se ve el canto)
+    g.add(box(X0 - 0.02, yt + 0.02, z0 + 0.03, X0 + 0.02, yu - 0.02, z0 + 0.05, M.cabinet));
+    g.add(box(X0 - 0.02, yt + 0.02, z1 - 0.05, X0 + 0.02, yu - 0.02, z1 - 0.03, M.cabinet));
+    // alto
+    g.add(box(X0, yu, z0, X1, H, z1, M.cabinet)); doorLines(z0, z1, yu, H); g.add(box(f - 0.003, yu, zc - 0.002, f + 0.001, H, zc + 0.002, M.cabinetDark));
+    // tira LED bajo el alto
+    const led = new THREE.MeshStandardMaterial({ color: 0xfff2d8, emissive: 0xffe2b0, emissiveIntensity: 0.6 });
+    g.add(box(X0 + 0.04, yu - 0.012, z0 + 0.05, X0 + 0.07, yu - 0.002, z1 - 0.05, led));
+    // pequeños electrodomésticos
+    const za = z0 + 0.06;
+    g.add(box(X0 + 0.15, yt, za, X0 + 0.50, yt + 0.36, za + 0.26, M.blackGlass));              // cafetera
+    g.add(box(X0 + 0.10, yt + 0.06, za + 0.08, X0 + 0.15, yt + 0.09, za + 0.18, M.inox));     // bandeja
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.08, 16), M.worktop); cup.position.set(X0 + 0.11, yt + 0.13, za + 0.13); g.add(cup);
+    g.add(box(X0 + 0.22, yt, za + 0.36, X0 + 0.50, yt + 0.19, za + 0.56, M.chrome));          // tostadora
+    g.add(box(X0 + 0.27, yt + 0.19, za + 0.40, X0 + 0.45, yt + 0.192, za + 0.43, M.cabinetDark));
+    g.add(box(X0 + 0.27, yt + 0.19, za + 0.49, X0 + 0.45, yt + 0.192, za + 0.52, M.cabinetDark));
+    const kettle = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.24, 20), M.inox); kettle.position.set(X0 + 0.32, yt + 0.12, za + 0.73); g.add(kettle);
+    // balda: tarros
+    const jar = new THREE.MeshStandardMaterial({ color: 0xe8e4da, roughness: 0.2, transparent: true, opacity: 0.75 });
+    [0.12, 0.30, 0.48, 0.66].forEach((dz, i) => { const j = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.16 + (i % 2) * 0.06, 16), jar); j.position.set(X0 + 0.42, 1.50 + (0.16 + (i % 2) * 0.06) / 2, z0 + 0.10 + dz); g.add(j); });
+  };
+  const build = (order) => {
+    while (g.children.length) { const c = g.children.pop(); c.geometry?.dispose(); }
+    const gap = 0.004;
+    if (order === 'despensa-esquina') { despensa(Z0, ZM - gap); desayunador(ZM + gap, Z1); }
+    else { desayunador(Z0, ZM - gap); despensa(ZM + gap, Z1); }
+    g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  };
+  ctx.dynColliders.push({ box: { x0: X0, z0: Z0, x1: X1, z1: Z1 }, fn: () => g.visible && G.kitchen.visible });
+  ctx.setPantry = (mode) => { g.visible = !!mode; if (mode) build(mode); };
 }
 
 // Isla opcional (propuesta): 0,90 × 1,80 m en el centro de la cocina, con 3 taburetes hacia el salón.

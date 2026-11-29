@@ -175,6 +175,7 @@ export class UI {
     if (LAYOUT !== 'actual') {
       $('opt-dining').querySelector('option[value="plano"]').textContent = 'Como el dibujo (en la cocina)';
       $('row-island').hidden = true;      // la mesa de 6 ocupa el sitio de la isla
+      $('row-pantry').hidden = false;     // despensa y desayunador en la pared este (solo opciones 1-3)
     }
     const setDining = (k) => { const pr = PRESETS[k]; if (pr) this.app.ctx.furn.moveDining(...pr); this.app.nav.invalidateTargets(); };
     $('opt-tv').onchange = () => { this.app.ctx.furn.setTV(+$('opt-tv').value); this.app.nav.invalidateTargets(); };
@@ -183,6 +184,12 @@ export class UI {
     $('opt-island').onchange = () => {
       const on = $('opt-island').checked; this.app.ctx.setIsland(on);
       if (on && $('opt-dining').value === 'plano') { $('opt-dining').value = 'oeste'; setDining('oeste'); }
+      this.app.nav.invalidateTargets();
+    };
+    $('opt-pantry').onchange = () => {
+      const v = $('opt-pantry').value; this.app.ctx.setPantry?.(v);
+      // con los armarios, la mesa se separa 30 cm hacia la sala para dejar paso delante
+      if ($('opt-dining').value === 'plano') this.app.ctx.furn.moveDining(v ? -0.30 : 0, 0, 0);
       this.app.nav.invalidateTargets();
     };
     this.onDiningDragged = () => { $('opt-dining').value = 'libre'; };
