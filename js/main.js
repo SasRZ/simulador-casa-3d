@@ -9,6 +9,7 @@ import { buildSolar } from './build_solar.js';
 import { buildCarport } from './build_carport.js';
 import { buildCars } from './build_cars.js';
 import { buildGreenery } from './build_greenery.js';
+import { buildGallery } from './build_gallery.js';
 import { buildFurniture } from './build_furniture.js';
 import { buildExterior } from './build_exterior.js';
 import { createEnvironment } from './environment.js';
@@ -95,7 +96,7 @@ async function boot() {
   buildSite(ctx); buildCarport(ctx); buildCars(ctx); buildGreenery(ctx);
 
   msg('mobiliario'); await nextFrame();
-  buildFurniture(ctx);
+  buildFurniture(ctx); buildGallery(ctx);
 
   msg('entorno (OpenStreetMap)'); await nextFrame();
   let osm = { roads: [], buildings: [] };

@@ -374,6 +374,7 @@ export function buildFurniture(ctx) {
   for (const [room, opts] of Object.entries(VARIANTS)) sel[room] = Object.keys(opts)[0];
   const shown = (it) => {
     if (it.v !== 'base') { const [room, opt] = it.v.split(':'); if (sel[room] !== opt) return false; }
+    if (it.room === 'porche' && ctx.gallery) return false;    // el porche-galería trae sus propios muebles
     const st = STYLES[sel.style];
     const ss = [sel.style, STYLE_ALIAS[sel.style]].filter(Boolean);
     if (it.styles && !ss.some((k) => it.styles.includes(k))) return false;
@@ -431,6 +432,7 @@ export function buildFurniture(ctx) {
     placeDining();
   };
   const refresh = () => { visibleIds.clear(); ctx.furn.items.forEach(({ it, obj }) => { obj.visible = shown(it); if (obj.visible) visibleIds.add(it.id); }); };
+  ctx.furn.refresh = refresh;
   ctx.furn.setOption = (room, opt) => { sel[room] = opt; refresh(); };
   ctx.furn.setStyle = (id) => {
     const st = STYLES[id]; if (!st) return; sel.style = id; F.style = id;

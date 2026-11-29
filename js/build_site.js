@@ -59,11 +59,12 @@ export function buildSite(ctx) {
 
   // ---------------- Porche: pilares y cubierta (lamas o losa) ----------------
   const ph = S.porchH;
-  PORCH.pillars.forEach(([x0, x1]) => { g.add(box(x0, 0, PORCH.pz0, x1, ph, PORCH.pz1, M.pergola)); ctx.colliders.push({ x0, z0: PORCH.pz0, x1, z1: PORCH.pz1 }); });
+  const frame = new THREE.Group(); frame.name = 'pilares y vigas del porche'; g.add(frame); G.porchFrame = frame;
+  PORCH.pillars.forEach(([x0, x1]) => { frame.add(box(x0, 0, PORCH.pz0, x1, ph, PORCH.pz1, M.pergola)); ctx.colliders.push({ x0, z0: PORCH.pz0, x1, z1: PORCH.pz1 }); });
   const beamH = 0.25;
-  g.add(box(PORCH.x0, ph, PORCH.z0, PORCH.x1, ph + beamH, PORCH.pz1, M.pergola));            // viga frontal
-  g.add(box(PORCH.x0, ph, PORCH.z0, PORCH.x0 + 0.25, ph + beamH, PORCH.z1 + 1.0, M.pergola)); // viga oeste (llega al aseo)
-  g.add(box(PORCH.x1 - 0.25, ph, PORCH.z0, PORCH.x1, ph + beamH, PORCH.z1, M.pergola));      // viga este
+  frame.add(box(PORCH.x0, ph, PORCH.z0, PORCH.x1, ph + beamH, PORCH.pz1, M.pergola));            // viga frontal
+  frame.add(box(PORCH.x0, ph, PORCH.z0, PORCH.x0 + 0.25, ph + beamH, PORCH.z1 + 1.0, M.pergola)); // viga oeste (llega al aseo)
+  frame.add(box(PORCH.x1 - 0.25, ph, PORCH.z0, PORCH.x1, ph + beamH, PORCH.z1, M.pergola));      // viga este
   const slats = new THREE.Group(); slats.name = 'lamas';
   for (let x = PORCH.x0 + 0.35; x < PORCH.x1 - 0.3; x += 0.32) slats.add(box(x, ph + 0.03, PORCH.pz1, x + 0.06, ph + beamH - 0.02, PORCH.z1, M.pergola));
   const slab = new THREE.Group(); slab.name = 'losa';

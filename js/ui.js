@@ -195,6 +195,14 @@ export class UI {
     this.onDiningDragged = () => { $('opt-dining').value = 'libre'; };
     $('opt-kitchen').onchange = () => { G.kitchen.visible = $('opt-kitchen').checked; this.app.nav.invalidateTargets(); };
     $('opt-porch').onchange = () => { this.app.ctx.setPorch($('opt-porch').value); this.app.nav.invalidateTargets(); };
+    $('opt-gallery').onchange = () => {
+      const on = $('opt-gallery').checked, c = this.app.ctx;
+      c.setGallery?.(on);
+      if (!on) { c.setPorch($('opt-porch').value); c.setPorchGlass($('opt-porch-glass').checked); }
+      ['row-porch-roof', 'row-porch-glass'].forEach((id) => { $(id).hidden = on; });
+      $('gallery-info').hidden = !on;
+      this.app.nav.invalidateTargets();
+    };
     $('opt-porch-glass').onchange = () => { this.app.ctx.setPorchGlass($('opt-porch-glass').checked); this.app.nav.invalidateTargets(); };
     const carport = () => { $('row-carport-len').hidden = !$('opt-carport').value; this.app.ctx.setCarport($('opt-carport').value, $('opt-carport-len').value); this.app.nav.invalidateTargets(); };
     $('opt-wallplants').onchange = () => { this.app.ctx.setWallPlants($('opt-wallplants').value); this.app.nav.invalidateTargets(); };
