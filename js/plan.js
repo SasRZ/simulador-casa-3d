@@ -20,6 +20,7 @@ export const LAYOUTS = [
   { id: 'actual', name: 'Actual (plano de la promotora)', short: 'Actual' },
   { id: 'op1', name: 'Opción 1 · cocina-comedor 19,58 m²', short: 'Opción 1' },
   { id: 'op2', name: 'Opción 2 · cocina 17,42 m² + armarios en el recibidor', short: 'Opción 2' },
+  { id: 'op3', name: 'Opción 3 · como la 2 con baño principal más grande', short: 'Opción 3' },
 ];
 function pickLayout() {
   const ok = (v) => LAYOUTS.some((l) => l.id === v);
@@ -32,7 +33,10 @@ function pickLayout() {
 }
 export const LAYOUT = pickLayout();
 const ALT = LAYOUT !== 'actual';     // opciones 1 y 2 (comparten casi todo)
-const OP2 = LAYOUT === 'op2';
+const OP3 = LAYOUT === 'op3';
+const OP2 = LAYOUT === 'op2' || OP3;   // la opción 3 parte de la 2 (misma cocina y recibidor)
+// opción 3: dormitorio 3 10 cm más corto; vestidor 2,01 m y baño principal 1,70 m con lavabo doble
+const ZV = OP3 ? 27.515 : 27.616, XVB = OP3 ? 8.40 : 8.59;
 
 // Ventanas: eje del muro ('x' = muro horizontal en el plano), tramo [a,b], grosor [t0,t1],
 // tipo (config.win.types) y normal hacia el interior (in: [nx,nz]).
@@ -272,7 +276,7 @@ const WINDOWS1 = [
 ];
 const winOpen1 = (id) => { const w = WINDOWS1.find((q) => q.id === id); return [w.a, w.b, 'WIN', w.type]; };
 const keepWalls = ['n', 'e-a', 'e-b', 'e-step', 'e-d2', 'ent-n', 'ent-s', 'ent-w', 'p-nw', 'p-n', 'p-ne', 'p-k', 'p-k2',
-  'p-w1', 'p-sw', 'p-s1', 'p-s2', 'd1-pier', 'd4-n', 'p-d4', 'd43-pier', 'd4-d3', 'd43-pier-e', 'd3-d2', 'd32-pier-e',
+  'p-w1', 'p-sw', 'p-s1', 'p-s2', 'd1-pier', 'd4-n', 'p-d4', 'd43-pier', 'd4-d3', 'd43-pier-e', ...(OP3 ? [] : ['d3-d2']), 'd32-pier-e',
   'as-w', 'as-n', 'as-s', 'lv-w', 'lv-n', 'lv-m', 'lv-s'];
 const WALLS1 = [
   ...WALLS0.filter((w) => keepWalls.includes(w.id)),
@@ -293,29 +297,33 @@ const WALLS1 = [
   W('dd-d1', 2.175, 27.267, 5.226, 27.367),
   // pasillo (1,00 m libre)
   W('dist-w', 5.226, 21.816, 5.326, 27.616, [[22.55, 23.30, 0, DP], [26.40, 27.20, 0, DP]]),
-  W('dist-e', 6.326, 21.715, 6.427, 30.418, [[23.591, 24.390, 0, DP], [26.60, 27.40, 0, DP], [29.30, 30.20, 0, DP]]),
+  W('dist-e', 6.326, 21.715, 6.427, 30.418, [[23.591, 24.390, 0, DP], OP3 ? [26.55, 27.35, 0, DP] : [26.60, 27.40, 0, DP], [29.30, 30.20, 0, DP]]),
+  ...(OP3 ? [
+    W('d3-d2', 5.326, 27.515, 6.427, 27.616, [[5.427, 6.226, 0, DP]]),   // fondo del pasillo (puerta del principal)
+    W('d3-vest', 6.427, 27.415, 10.126, 27.515),                         // dormitorio 3 ↔ vestidor y baño
+  ] : []),
   // vestidor ↔ baño principal
-  W('v-b', 8.59, 27.616, 8.69, 30.418, [[29.30, 30.20, 0, DP]]),
+  W('v-b', XVB, ZV, XVB + 0.10, 30.418, [[29.30, 30.20, 0, DP]]),
 ];
 const DOORS1 = [
   ...DOORS0.filter((d) => ['d-entrada', 'd-dorm4', 'd-aseo', 'd-lav', 'd-lav-tr', 'd-trastero'].includes(d.id)),
   { id: 'd-patio', name: 'Puerta del recibidor al patio', hinge: [2.175, 21.58], closed: [0, -1], open: [1, 0], L: 0.85, h: DE, frame: [1.905, 20.70, 2.175, 21.60], glass: true },
   { id: 'd-bano2', name: 'Puerta del baño', hinge: [5.226, 23.28], closed: [0, -1], open: [-1, 0], L: 0.70, h: DP, frame: [5.226, 22.55, 5.326, 23.30] },
   { id: 'd-dorm2', name: 'Puerta dormitorio / despacho', hinge: [5.226, 27.18], closed: [0, -1], open: [-1, 0], L: 0.76, h: DP, frame: [5.226, 26.40, 5.326, 27.20] },
-  { id: 'd-dorm3', name: 'Puerta dormitorio 3', hinge: [6.427, 27.38], closed: [0, -1], open: [1, 0], L: 0.76, h: DP, frame: [6.326, 26.60, 6.427, 27.40] },
+  { id: 'd-dorm3', name: 'Puerta dormitorio 3', hinge: [6.427, OP3 ? 27.33 : 27.38], closed: [0, -1], open: [1, 0], L: 0.76, h: DP, frame: OP3 ? [6.326, 26.55, 6.427, 27.35] : [6.326, 26.60, 6.427, 27.40] },
   { id: 'd-dorm1', name: 'Puerta dormitorio principal', hinge: [5.447, 27.616], closed: [1, 0], open: [0, 1], L: 0.76, h: DP, frame: [5.427, 27.515, 6.226, 27.616] },
   // correderas del vestidor (corren por dentro del vestidor, hacia el armario)
   { id: 'd-vest', name: 'Corredera del vestidor', slide: { side: 1, dir: -1 }, L: 0.90, h: DP, frame: [6.326, 29.30, 6.427, 30.20] },
-  { id: 'd-bano1', name: 'Corredera del baño principal', slide: { side: -1, dir: -1 }, L: 0.90, h: DP, frame: [8.59, 29.30, 8.69, 30.20] },
+  { id: 'd-bano1', name: 'Corredera del baño principal', slide: { side: -1, dir: -1 }, L: 0.90, h: DP, frame: [XVB, 29.30, XVB + 0.10, 30.20] },
 ];
 const WARDROBES1 = [
   ...WARDROBES0.filter((w) => w.id === 'a-d4'),
   { id: 'a-d3', name: 'Armario dormitorio 3', x0: 6.427, x1: 7.0, z0: 24.716, z1: 26.32, front: 'e', leaves: 2 },
   { id: 'a-dd', name: 'Armario dormitorio / despacho', x0: 2.175, x1: 4.20, z0: 26.67, z1: 27.267, front: 'n', leaves: 4 },
-  { id: 'a-vest', name: 'Armarios del vestidor', x0: 6.427, x1: 8.59, z0: 27.616, z1: 28.25, front: 's', leaves: 4 },
+  { id: 'a-vest', name: 'Armarios del vestidor', x0: 6.427, x1: XVB, z0: ZV, z1: 28.25, front: 's', leaves: 4 },
   ...(OP2 ? [{ id: 'a-rec', name: 'Armarios del recibidor', x0: 7.527, x1: 9.946, z0: 19.55, z1: 20.176, front: 's', leaves: 4 }] : []),
 ];
-const R_BANO = [2.175, 21.816, 5.226, 23.42], R_BANOP = [8.69, 27.616, 10.126, 30.418];
+const R_BANO = [2.175, 21.816, 5.226, 23.42], R_BANOP = [XVB + 0.10, ZV, 10.126, 30.418];
 const FLOORS1 = [
   { kind: 'main', r: [2.175, 14.754, 10.726, 30.418] },
   { kind: 'main', r: [9.946, 20.517, 10.298, 21.416] },
@@ -335,13 +343,13 @@ const ACCENTS1 = [
   { name: 'Sala · pared de la TV', r: [2.18, 15.0, 2.30, 20.6] },
   { name: 'Dormitorio principal · cabecero', r: [2.18, 27.37, 2.30, 30.4] },
   { name: 'Dormitorio / despacho · cabecero', r: [2.18, 23.52, 5.22, 23.64] },
-  { name: 'Dormitorio 3 · cabecero', r: [7.0, 27.40, 10.72, 27.51] },
+  { name: 'Dormitorio 3 · cabecero', r: OP3 ? [7.0, 27.30, 10.72, 27.41] : [7.0, 27.40, 10.72, 27.51] },
   { name: 'Dormitorio 2 · cabecero', r: [7.0, 21.82, 10.72, 21.93] },
 ];
 const LOW_CEILINGS1 = [
   R_BANO, R_BANOP,
   [5.326, 21.715, 6.326, 27.515],   // pasillo
-  [6.427, 27.616, 8.59, 30.418],    // vestidor
+  [6.427, ZV, XVB, 30.418],         // vestidor
   [7.527, 14.754, 10.726, 20.075],  // cocina
   [0.056, 15.760, 1.905, 18.112],
   [0.056, 25.245, 1.905, 29.245],
@@ -358,10 +366,10 @@ const ROOMS1 = [
   { id: 'distrib', name: 'Pasillo', c: [5.8, 24.6], spawn: [5.8, 22.0, 180], note: '5,98 m²' },
   { id: 'dorm1', name: 'Dormitorio principal', c: [3.9, 28.9], spawn: [5.8, 28.3, 90], note: '12,92 m²' },
   { id: 'dorm2', name: 'Dormitorio / despacho', c: [3.7, 25.4], spawn: [4.7, 26.3, 0], note: '12,10 m²' },
-  { id: 'dorm3', name: 'Dormitorio 3', c: [8.6, 26.1], spawn: [6.9, 26.9, 270], note: '12,63 m²' },
+  { id: 'dorm3', name: 'Dormitorio 3', c: [8.6, 26.1], spawn: [6.9, 26.9, 270], note: OP3 ? '12,19 m²' : '12,63 m²' },
   { id: 'dorm4', name: 'Dormitorio 2', c: [8.6, 23.2], spawn: [6.9, 24.0, 270], note: '12,63 m²' },
-  { id: 'vestidor', name: 'Vestidor', c: [7.5, 29.0], spawn: [6.8, 29.75, 270], note: '6,31 m²' },
-  { id: 'bano1', name: 'Baño principal', c: [9.4, 29.0], spawn: [8.85, 29.75, 270], note: '4,30 m²' },
+  { id: 'vestidor', name: 'Vestidor', c: [7.5, 29.0], spawn: [6.8, 29.75, 270], note: OP3 ? '5,94 m²' : '6,31 m²' },
+  { id: 'bano1', name: 'Baño principal', c: [9.4, 29.0], spawn: [8.85, 29.75, 270], note: OP3 ? '5,05 m²' : '4,30 m²' },
   { id: 'bano2', name: 'Baño', c: [3.7, 22.6], spawn: [4.9, 22.9, 90], note: '5,18 m²' },
   ...ROOMS0.filter((r) => ['aseo', 'lavadero', 'trastero', 'porche', 'jardin', 'patio', 'acceso'].includes(r.id)),
 ];

@@ -277,7 +277,7 @@ export const DINING = {
 if (LAYOUT !== 'actual') adaptToLayout();
 
 function adaptToLayout() {
-  const op2 = LAYOUT === 'op2';
+  const op3 = LAYOUT === 'op3', op2 = LAYOUT === 'op2' || op3;
   // ---- comedor dentro de la cocina (mesa de 6 a lo largo, como el dibujo)
   const cx = op2 ? 8.83 : 8.88, cz = op2 ? 15.98 : 16.31;
   Object.assign(DINING, {
@@ -300,7 +300,17 @@ function adaptToLayout() {
     // dormitorio principal: la cómoda pasa a la pared del pasillo, entre la puerta y la corredera del vestidor
     'comoda-d1': { x: 6.10, z: 28.87, w: 0.90 },
   });
+  if (op3) {
+    // dormitorio principal con cama de 200 × 200 (como el dibujo de la opción 3)
+    Object.assign(pos, {
+      'cama-d1': { x: 3.18, z: 28.89, w: 2.00, name: 'Cama 200 × 200' }, 'cabecero-d1': { z: 28.89, w: 2.10 },
+      'mesita-d1a': { z: 27.66 }, 'mesita-d1b': { z: 30.11 }, 'cuadro-d1': { z: 28.89 }, 'alfombra-d1': { x: 3.9, z: 28.89, w: 2.4 },
+      'macrame-d1': { z: 28.89 }, 'galeria-d1': { z: 28.89 },
+    });
+  }
   for (const it of FURNITURE) if (pos[it.id]) Object.assign(it, pos[it.id]);
+  // opción 3: el dormitorio 3 pierde 10 cm por el sur (todo lo que va contra esa pared sube 10 cm)
+  if (op3) for (const it of FURNITURE) if (it.room === 'dorm3' && it.z > 26.0) it.z -= 0.10;
 
   // ---- dormitorio / despacho (antes «dormitorio 2»): x 2,175..5,226 · z 23,52..26,67 libres
   for (let i = FURNITURE.length - 1; i >= 0; i--) if (FURNITURE[i].room === 'dorm2') FURNITURE.splice(i, 1);
@@ -338,5 +348,5 @@ function adaptToLayout() {
   Object.assign(VARIANT_LABELS, { salon: 'Sala', d2: 'Dormitorio / despacho', d3: 'Dormitorio 3', d4: 'Dormitorio 2' });
   Object.assign(ROOM_NAMES, { salon: 'Sala y cocina-comedor', dorm1: 'Dormitorio principal', dorm2: 'Dormitorio / despacho', dorm3: 'Dormitorio 3', dorm4: 'Dormitorio 2' });
   AVISOS.splice(2, 1, ['ok', '<b>Comedor en la cocina:</b> mesa de 190 × 90 con 6 sillas, como el dibujo. Se puede mover a la sala arrastrándola o con «Mesa del comedor».']);
-  AVISOS.push(['warn', `<b>Distribución ${op2 ? '2' : '1'}:</b> es una propuesta sobre la misma casa; tabiques, puertas y baños nuevos están encajados en la envolvente del plano de la promotora. Algunas ventanas cambian (ver «Datos estimados»).`]);
+  AVISOS.push(['warn', `<b>Distribución ${op3 ? '3' : op2 ? '2' : '1'}:</b> es una propuesta sobre la misma casa; tabiques, puertas y baños nuevos están encajados en la envolvente del plano de la promotora. Algunas ventanas cambian (ver «Datos estimados»).`]);
 }

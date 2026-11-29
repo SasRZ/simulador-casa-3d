@@ -60,7 +60,7 @@ export function buildKitchen(ctx) {
 function altKitchen(ctx, { base, upper, tall, splash, top }) {
   const { M, G } = ctx;
   const K = CFG.kitchen, g = G.kitchen;
-  const zs = KITCHEN_SOUTH, zb = LAYOUT === 'op2' ? 19.50 : 20.075;     // frente y fondo del tramo sur
+  const zs = KITCHEN_SOUTH, zb = LAYOUT === 'op1' ? 20.075 : 19.50;     // frente y fondo del tramo sur
   // ---- tramo sur: placa a la izquierda, lavavajillas y fregadero a la derecha
   base(7.527, zs, 10.575, zb, 'n');
   splash(7.527, zb - 0.015, 10.575, zb);

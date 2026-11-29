@@ -103,5 +103,6 @@ export const ESTIMATES = [
   ['Casas vecinas', 'copias simplificadas de la misma casa en las parcelas 03 (norte) y 05 (sur) (SIN DATO REAL)'],
   ['Rejillas de aire y focos', 'posiciones propuestas (no figuran en el plano)'],
   ['Distribuciones opción 1 y 2', 'dibujos planta_01 y planta_02 encajados en la envolvente del plano de la promotora (las cotas escritas salen un 2-3 % mayores que la casa medida). Ventanas que cambian respecto al plano: la del baño 1 pasa a ser ventana de dormitorio (1,20 m) en el dormitorio/despacho, y la del dormitorio 2 pasa a ventana de baño (0,60 m) en el baño principal, porque caía sobre el tabique vestidor–baño. Puerta al patio desplazada al recibidor. En la opción 2 se entiende que los armarios bajo la encimera se abren hacia el recibidor'],
+  ['Distribución opción 3', 'plano planta_03: igual que la opción 2 (cocina 17,42 m² con armarios hacia el recibidor) pero el dormitorio 3 pierde 10 cm (2,78 m), el vestidor pasa a 2,01 × 2,98 m y el baño principal a 1,70 × 2,98 m con ducha de 1,70 × 0,80, lavabo doble e inodoro; cama de 200 × 200 en el dormitorio principal'],
   ['Mobiliario', 'propuesta orientativa basada en el plano de la promotora; se cambia cuando me digas tus gustos'],
 ];
