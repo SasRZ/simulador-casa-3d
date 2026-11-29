@@ -21,6 +21,7 @@ export const LAYOUTS = [
   { id: 'op1', name: 'Opción 1 · cocina-comedor 19,58 m²', short: 'Opción 1' },
   { id: 'op2', name: 'Opción 2 · cocina 17,42 m² + armarios en el recibidor', short: 'Opción 2' },
   { id: 'op3', name: 'Opción 3 · como la 2 con baño principal más grande', short: 'Opción 3' },
+  { id: 'op3b', name: 'Opción 3B · vestidor con armario en L y entrada junto a la fachada', short: 'Opción 3B' },
 ];
 function pickLayout() {
   const ok = (v) => LAYOUTS.some((l) => l.id === v);
@@ -33,12 +34,15 @@ function pickLayout() {
 }
 export const LAYOUT = pickLayout();
 const ALT = LAYOUT !== 'actual';     // opciones 1 y 2 (comparten casi todo)
-const OP3 = LAYOUT === 'op3';
+const OP3 = LAYOUT === 'op3' || LAYOUT === 'op3b';
+const OP3B = LAYOUT === 'op3b';   // 3B: entrada al vestidor junto a la fachada y armario en L
 const OP2 = LAYOUT === 'op2' || OP3;   // la opción 3 parte de la 2 (misma cocina y recibidor)
 // opción 3: dormitorio 3 10 cm más corto; vestidor 2,01 m y baño principal 1,70 m con lavabo doble
 const ZV = OP3 ? 27.515 : 27.616, XVB = OP3 ? 8.40 : 8.59;
 // hueco de las correderas del vestidor (dormitorio ↔ vestidor ↔ baño principal)
 const VA = 28.50, VB = 29.40;
+// 3B: la corredera dormitorio → vestidor baja junto a la fachada y se mete en el tabique hacia el norte
+const DA = OP3B ? 29.40 : VA, DB = OP3B ? 30.30 : VB;
 
 // Ventanas: eje del muro ('x' = muro horizontal en el plano), tramo [a,b], grosor [t0,t1],
 // tipo (config.win.types) y normal hacia el interior (in: [nx,nz]).
@@ -299,7 +303,7 @@ const WALLS1 = [
   W('dd-d1', 2.175, 27.267, 5.226, 27.367),
   // pasillo (1,00 m libre)
   W('dist-w', 5.226, 21.816, 5.326, 27.616, [[22.55, 23.30, 0, DP], [26.40, 27.20, 0, DP]]),
-  W('dist-e', 6.326, 21.715, 6.427, 30.418, [[23.591, 24.390, 0, DP], OP3 ? [26.55, 27.35, 0, DP] : [26.60, 27.40, 0, DP], [VA, VB, 0, DP]]),
+  W('dist-e', 6.326, 21.715, 6.427, 30.418, [[23.591, 24.390, 0, DP], OP3 ? [26.55, 27.35, 0, DP] : [26.60, 27.40, 0, DP], [DA, DB, 0, DP]]),
   ...(OP3 ? [
     W('d3-d2', 5.326, 27.515, 6.427, 27.616, [[5.427, 6.226, 0, DP]]),   // fondo del pasillo (puerta del principal)
     W('d3-vest', 6.427, 27.415, 10.126, 27.515),                         // dormitorio 3 ↔ vestidor y baño
@@ -316,16 +320,22 @@ const DOORS1 = [
   { id: 'd-dorm1', name: 'Puerta dormitorio principal', hinge: [5.447, 27.616], closed: [1, 0], open: [0, 1], L: 0.76, h: DP, frame: [5.427, 27.515, 6.226, 27.616] },
   // correderas del vestidor: empotradas (casoneto), con el hueco en el centro del tabique; la hoja
   // se mete dentro del tramo de tabique que llega a la fachada (como el dibujo)
-  { id: 'd-vest', name: 'Corredera del vestidor', slide: { side: 1, dir: 1, pocket: true }, L: 0.90, h: DP, frame: [6.326, VA, 6.427, VB] },
+  { id: 'd-vest', name: 'Corredera del vestidor', slide: { side: 1, dir: OP3B ? -1 : 1, pocket: true }, L: 0.90, h: DP, frame: [6.326, DA, 6.427, DB] },
   { id: 'd-bano1', name: 'Corredera del baño principal', slide: { side: -1, dir: 1, pocket: true }, L: 0.90, h: DP, frame: [XVB, VA, XVB + 0.10, VB] },
 ];
 const WARDROBES1 = [
   ...WARDROBES0.filter((w) => w.id === 'a-d4'),
   { id: 'a-d3', name: 'Armario dormitorio 3', x0: 6.427, x1: 7.0, z0: 24.716, z1: 26.32, front: 'e', leaves: 2 },
   { id: 'a-dd', name: 'Armario dormitorio / despacho', x0: 2.175, x1: 4.20, z0: 26.67, z1: 27.267, front: 'n', leaves: 4 },
-  { id: 'a-vest', name: 'Armarios del vestidor (lado del dormitorio 3)', x0: 6.427, x1: XVB, z0: ZV, z1: 28.25, front: 's', leaves: 4 },
-  // segunda fila contra la fachada: el vestidor queda como un pasillo entre las dos correderas
-  { id: 'a-vest-s', name: 'Armarios del vestidor (lado de la fachada)', x0: 6.427, x1: XVB, z0: 29.80, z1: 30.418, front: 'n', leaves: 4, optional: true, bench: true },
+  ...(OP3B ? [
+    // 3B: armario en L (pared norte + pared del dormitorio hasta la corredera)
+    { id: 'a-vest', name: 'Armario en L del vestidor (tramo norte)', x0: 6.427, x1: XVB, z0: ZV, z1: 28.13, front: 's', leaves: 4 },
+    { id: 'a-vest-w', name: 'Armario en L del vestidor (tramo oeste)', x0: 6.427, x1: 7.027, z0: 28.13, z1: 29.30, front: 'e', leaves: 2 },
+  ] : [
+    { id: 'a-vest', name: 'Armarios del vestidor (lado del dormitorio 3)', x0: 6.427, x1: XVB, z0: ZV, z1: 28.25, front: 's', leaves: 4 },
+    // segunda fila contra la fachada: el vestidor queda como un pasillo entre las dos correderas
+    { id: 'a-vest-s', name: 'Armarios del vestidor (lado de la fachada)', x0: 6.427, x1: XVB, z0: 29.80, z1: 30.418, front: 'n', leaves: 4, optional: true, bench: true },
+  ]),
   ...(OP2 ? [{ id: 'a-rec', name: 'Armarios del recibidor', x0: 7.527, x1: 9.946, z0: 19.55, z1: 20.176, front: 's', leaves: 4 }] : []),
 ];
 const R_BANO = [2.175, 21.816, 5.226, 23.42], R_BANOP = [XVB + 0.10, ZV, 10.126, 30.418];
@@ -411,3 +421,5 @@ export const LOW_SPOT_ROOMS = ALT ? [...LOW_SPOT_ROOMS0, 'vestidor'] : LOW_SPOT_
 export const GRILLES = ALT ? GRILLES1 : GRILLES0;
 export const ROOM_LIGHT_GROUPS = ALT ? ROOM_LIGHT_GROUPS1 : ROOM_LIGHT_GROUPS0;
 export const KITCHEN_SOUTH = KS;
+// 3B: sillón para vestirse a la derecha de la corredera del baño (mirando al oeste)
+export const DRESS_CHAIR = OP3B ? { x: XVB - 0.38, z: 29.92 } : null;
