@@ -54,7 +54,7 @@ export function buildGallery(ctx) {
   add(rectXZ(PORCH.x0, ZH, 1.905, ZW, 0.012, wood, { size: 1.2 }));
 
   // ---------------- frente acristalado con corredera doble ----------------
-  const D0 = 4.40, D1 = 6.60, mull = 0.06;
+  const D0 = 4.00, D1 = 6.95, mull = 0.06;     // alineada con la corredera de 3 m del salón
   add(box(X0, 0, ZF - 0.05, X1, 0.05, ZF + 0.05, steel));                    // carril inferior
   add(box(PORCH.x0, YF - 0.02, ZF - 0.07, PORCH.x1, YF + 0.16, ZF + 0.07, steel)); // dintel / canalón
   const fixedRun = (a, b) => {
@@ -181,7 +181,7 @@ export function buildGallery(ctx) {
     });
   };
   leafy(X1 - 0.40, 12.0, 0.26, 0.42, 9, 0.3);
-  leafy(6.85, 14.05, 0.24, 0.40, 8, 1.1);
+  leafy(7.10, 12.00, 0.24, 0.40, 8, 1.1);
   tree(3.95, 12.05, 0.27, 0.45, 2.1);
   tree(X0 + 0.40, 14.95, 0.25, 0.42, 1.9);
   leafy(X0 + 0.38, 11.98, 0.22, 0.38, 7, 2.0);

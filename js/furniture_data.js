@@ -218,8 +218,8 @@ export const FURNITURE = [
   art('d4-cuadro-o', 'dorm4', 'd4:despacho', 8.60, 21.83, 1.45, 1.0, 0.6, 's'),
 
   // ------------------------------------------------------------------ PIEZAS PROPIAS DE CADA ESTILO
-  P({ id: 'huevo', name: 'Sillón huevo colgante de ratán', room: 'salon', kind: 'hangingChair', x: 6.95, z: 15.45, w: 0.80, d: 0.80, h: 2.0, face: 'w', styles: ['boho'] }),
-  P({ id: 'farol', name: 'Farol de papel de pie', room: 'salon', kind: 'lantern', x: 6.95, z: 15.30, w: 0.45, d: 0.45, h: 0.75, face: 's', styles: ['japandi'] }),
+  P({ id: 'huevo', name: 'Sillón huevo colgante de ratán', room: 'salon', kind: 'hangingChair', x: 6.95, z: 15.85, w: 0.80, d: 0.80, h: 2.0, face: 'w', styles: ['boho'] }),
+  P({ id: 'farol', name: 'Farol de papel de pie', room: 'salon', kind: 'lantern', x: 6.95, z: 15.70, w: 0.45, d: 0.45, h: 0.75, face: 's', styles: ['japandi'] }),
   P({ id: 'cesto-salon', name: 'Cesto de fibra con manta', room: 'salon', kind: 'basket', x: 2.42, z: 19.30, w: 0.40, d: 0.40, h: 0.42, face: 'e', styles: ['mediterraneo', 'boho', 'nordico'] }),
   P({ id: 'biombo-d1', name: 'Biombo de madera y papel', room: 'dorm1', kind: 'screen', x: 4.60, z: 30.15, w: 0.90, d: 0.30, h: 1.70, face: 'n', styles: ['japandi'] }),
   P({ id: 'macrame-d1', name: 'Tapiz de macramé', room: 'dorm1', kind: 'macrame', x: 2.20, z: 28.83, y: 1.30, w: 0.9, d: 0.03, h: 0.8, face: 'e', wall: true, styles: ['boho'] }),

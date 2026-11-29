@@ -26,11 +26,10 @@ export function buildKitchen(ctx) {
   const splash = (x0, z0, x1, z1) => g.add(box(x0, top, z0, x1, K.upperBottom, z1, M.tileKitchen));
   if (LAYOUT !== 'actual') { altKitchen(ctx, { base, upper, tall, splash, top }); return; }
 
-  // ---- Frente norte (z 14,754..15,35): fregadero bajo la ventana (x 8,125..9,327)
+  // ---- Frente norte (z 14,754..15,35): fregadero bajo la ventana (x 7,926..9,526)
   base(7.527, 14.754, 10.13, 15.35, 's');
   splash(7.527, 14.754, 10.726, 14.77);
-  upper(7.527, 14.754, 8.10, 14.754 + K.upperDepth);
-  upper(9.35, 14.754, 10.13, 14.754 + K.upperDepth);
+  upper(9.55, 14.754, 10.13, 14.754 + K.upperDepth);      // a la izquierda de la ventana ya no cabe un alto
   g.add(box(8.42, top - 0.17, 14.85, 9.02, top + 0.002, 15.25, M.inoxDark));   // seno
   g.add(box(8.70, top, 14.80, 8.74, top + 0.30, 14.84, M.chrome), box(8.70, top + 0.27, 14.80, 8.74, top + 0.30, 15.0, M.chrome));
   // lavavajillas (frente inox) junto al fregadero

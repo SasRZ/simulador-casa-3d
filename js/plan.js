@@ -44,7 +44,7 @@ const VA = 28.50, VB = 29.40;
 // Ventanas: eje del muro ('x' = muro horizontal en el plano), tramo [a,b], grosor [t0,t1],
 // tipo (config.win.types) y normal hacia el interior (in: [nx,nz]).
 const WINDOWS0 = [
-  { id: 'v-cocina-n', room: 'cocina', axis: 'x', a: 8.125, b: 9.327, t0: 14.484, t1: 14.754, type: T.kitchen, in: [0, 1] },
+  { id: 'v-cocina-n', room: 'cocina', axis: 'x', a: 7.926, b: 9.526, t0: 14.484, t1: 14.754, type: T.kitchen, in: [0, 1] },
   { id: 'v-cocina-e', room: 'cocina', axis: 'z', a: 17.466, b: 18.165, t0: 10.726, t1: 10.996, type: T.kitchen, in: [-1, 0] },
   { id: 'v-d4', room: 'dorm4', axis: 'z', a: 22.417, b: 23.615, t0: 10.726, t1: 10.996, type: T.dorm, in: [-1, 0] },
   { id: 'v-d3', room: 'dorm3', axis: 'z', a: 25.666, b: 26.867, t0: 10.726, t1: 10.996, type: T.dorm, in: [-1, 0] },
@@ -54,8 +54,8 @@ const WINDOWS0 = [
   { id: 'v-b1', room: 'bano1', axis: 'z', a: 23.515, b: 24.115, t0: 1.905, t1: 2.175, type: T.bath, in: [1, 0] },
   { id: 'v-aseo', room: 'aseo', axis: 'x', a: 0.257, b: 0.857, t0: 18.112, t1: 18.384, type: T.bath, in: [0, -1] },
 ];
-// Corredera del salón al porche (2,50 m)
-export const SLIDER = { axis: 'x', a: 4.225, b: 6.726, t0: 14.484, t1: 14.754 };
+// Corredera del salón al porche: 3,00 m (medida de Fernando; el plano dibuja 2,50), mismo eje
+export const SLIDER = { axis: 'x', a: 3.976, b: 6.976, t0: 14.484, t1: 14.754 };
 
 const winOpen = (id) => { const w = WINDOWS0.find((q) => q.id === id); return [w.a, w.b, 'WIN', w.type]; };
 
