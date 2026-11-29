@@ -1,51 +1,71 @@
-// Dos turismos aparcados en fila en la zona de aparcamiento, como los dibuja el plano
-// de la promotora (morro hacia la casa). Modelo sencillo de unos 4,60 × 1,80 × 1,45 m.
+// Dos coches aparcados en fila en la zona de aparcamiento, como los dibuja el plano
+// de la promotora (morro hacia la casa). Modelos sencillos con las medidas aproximadas de:
+//  · Hyundai Tucson (2021-) marrón: 4,50 × 1,865 × 1,65 m, batalla 2,755 m
+//  · Mini Countryman (2024-) rojo con techo negro: 4,45 × 1,84 × 1,66 m, batalla 2,69 m
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { PARCEL, POOL, PLANTER } from './plan.js';
 
 const CARS = [
-  { x: 14.85, z: 25.10, color: 0xb8bcc2 },   // gris plata (junto a la casa)
-  { x: 14.85, z: 31.10, color: 0xf2f2ef },   // blanco (junto a la puerta)
+  { name: 'Hyundai Tucson', x: 14.85, z: 25.10, L: 4.50, W: 1.865, H: 1.65, R: 0.36, wb: 2.755, hood: 1.15, color: 0x5a4030, roof: null, lights: 'bar' },
+  { name: 'Mini Countryman', x: 14.85, z: 31.10, L: 4.45, W: 1.84, H: 1.66, R: 0.35, wb: 2.69, hood: 0.95, color: 0xb3121c, roof: 0x141414, lights: 'round' },
 ];
-const L = 4.60, W = 1.80, R = 0.33;
 
-function makeCar(color) {
+function makeCar(c) {
+  const { L, W, H, R, wb, hood } = c;
   const g = new THREE.Group();
-  const paint = new THREE.MeshStandardMaterial({ color, metalness: 0.55, roughness: 0.32 });
+  const paint = new THREE.MeshStandardMaterial({ color: c.color, metalness: 0.55, roughness: 0.32 });
+  const roofMat = c.roof != null ? new THREE.MeshStandardMaterial({ color: c.roof, metalness: 0.4, roughness: 0.35 }) : paint;
   const glass = new THREE.MeshStandardMaterial({ color: 0x1b232b, metalness: 0.3, roughness: 0.12 });
   const black = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.8 });
   const rim = new THREE.MeshStandardMaterial({ color: 0x9a9da2, metalness: 0.8, roughness: 0.35 });
-  const head = new THREE.MeshStandardMaterial({ color: 0xf4f4ee, emissive: 0x222222, roughness: 0.2 });
+  const head = new THREE.MeshStandardMaterial({ color: 0xf4f4ee, emissive: 0x333333, roughness: 0.2 });
   const tail = new THREE.MeshStandardMaterial({ color: 0xa3141b, emissive: 0x2a0000, roughness: 0.3 });
   const rb = (w, h, d, r, mat, x, y, z) => {
     const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), mat);
     m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m;
   };
-  // carrocería: parte baja, capó (delante, z−) y maletero (detrás, z+)
-  rb(W, 0.56, L, 0.14, paint, 0, 0.58, 0);
-  rb(W - 0.04, 0.12, 1.20, 0.05, paint, 0, 0.88, -1.62).rotation.x = -0.06;
-  // cabina acristalada y techo
-  const cab = rb(W - 0.16, 0.56, 2.45, 0.12, glass, 0, 1.12, 0.25);
-  cab.scale.set(1, 1, 1);
-  rb(W - 0.20, 0.07, 2.05, 0.03, paint, 0, 1.415, 0.32);
-  rb(0.06, 0.48, 0.10, 0.02, paint, W / 2 - 0.09, 1.12, 0.05);      // pilares B
-  rb(0.06, 0.48, 0.10, 0.02, paint, -W / 2 + 0.09, 1.12, 0.05);
-  // faros, pilotos, parachoques y retrovisores
-  [-1, 1].forEach((s) => {
-    rb(0.42, 0.10, 0.04, 0.02, head, s * 0.58, 0.74, -L / 2 + 0.005);
-    rb(0.40, 0.10, 0.04, 0.02, tail, s * 0.60, 0.80, L / 2 - 0.005);
-    rb(0.14, 0.09, 0.08, 0.02, paint, s * (W / 2 + 0.05), 1.00, -0.85);
-  });
-  rb(W - 0.10, 0.14, 0.06, 0.03, black, 0, 0.40, -L / 2 + 0.01);
-  rb(W - 0.10, 0.14, 0.06, 0.03, black, 0, 0.42, L / 2 - 0.01);
-  rb(0.70, 0.14, 0.03, 0.02, black, 0, 0.58, -L / 2 + 0.005);       // calandra
+  const y0 = 0.30, yb = H * 0.58;                      // bajos y línea de cintura
+  const zf = -L / 2 + hood, zr = L / 2 - 0.14;         // arranque del parabrisas y portón trasero
+  // carrocería baja y capó
+  rb(W, yb - y0, L, 0.14, paint, 0, (y0 + yb) / 2, 0);
+  rb(W - 0.06, 0.10, hood + 0.05, 0.05, paint, 0, yb + 0.02, -L / 2 + hood / 2 + 0.03).rotation.x = -0.05;
+  // protecciones negras de los bajos y pasos de rueda (aire de SUV)
+  [-1, 1].forEach((s) => rb(0.04, 0.14, L - 0.5, 0.02, black, s * (W / 2 + 0.005), y0 + 0.07, 0));
+  [-wb / 2, wb / 2].forEach((z) => [-1, 1].forEach((s) => rb(0.05, 0.16, 2 * R + 0.20, 0.04, black, s * (W / 2 + 0.01), R + 0.12, z)));
+  // cabina acristalada (algo más estrecha) y techo
+  const ch = H - 0.07 - yb, cl = zr - zf;
+  rb(W - 0.14, ch, cl, 0.10, glass, 0, yb + ch / 2, (zf + zr) / 2 + 0.05);
+  rb(W - 0.16, 0.07, cl - 0.40, 0.03, roofMat, 0, H - 0.035, (zf + zr) / 2 + 0.15);
+  // pilares A, B, C y D del color de la carrocería (o negros en el Mini, techo flotante)
+  const pil = c.roof != null ? black : paint;
+  [zf + 0.40, (zf + zr) / 2 + 0.10, zr - 0.35].forEach((z) => [-1, 1].forEach((s) => rb(0.05, ch - 0.06, 0.10, 0.02, pil, s * (W / 2 - 0.08), yb + ch / 2, z)));
+  // barras de techo
+  [-1, 1].forEach((s) => rb(0.04, 0.04, cl - 0.6, 0.015, black, s * (W / 2 - 0.20), H + 0.01, (zf + zr) / 2 + 0.15));
+  // faros y pilotos
+  if (c.lights === 'bar') {
+    rb(W - 0.30, 0.03, 0.03, 0.01, head, 0, yb - 0.04, -L / 2 + 0.005);                 // tira LED delantera
+    [-1, 1].forEach((s) => rb(0.30, 0.12, 0.03, 0.02, head, s * (W / 2 - 0.25), yb - 0.20, -L / 2 + 0.005));
+    rb(W - 0.20, 0.04, 0.03, 0.01, tail, 0, yb + 0.03, L / 2 - 0.005);                  // tira trasera
+    rb(0.90, 0.30, 0.03, 0.04, black, 0, y0 + 0.22, -L / 2 + 0.003);                    // calandra grande
+  } else {
+    [-1, 1].forEach((s) => {
+      const lm = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.04, 20), head);
+      lm.rotation.x = Math.PI / 2; lm.position.set(s * (W / 2 - 0.30), yb - 0.08, -L / 2 + 0.01); g.add(lm);
+      rb(0.28, 0.12, 0.03, 0.02, tail, s * (W / 2 - 0.25), yb - 0.02, L / 2 - 0.005);
+    });
+    rb(0.70, 0.22, 0.03, 0.05, black, 0, y0 + 0.18, -L / 2 + 0.003);                    // calandra octogonal
+  }
+  // parachoques y retrovisores
+  rb(W - 0.08, 0.16, 0.07, 0.03, black, 0, y0 + 0.02, -L / 2 + 0.02);
+  rb(W - 0.08, 0.16, 0.07, 0.03, black, 0, y0 + 0.04, L / 2 - 0.02);
+  [-1, 1].forEach((s) => rb(0.16, 0.10, 0.08, 0.02, c.roof != null ? roofMat : paint, s * (W / 2 + 0.06), yb + 0.10, zf + 0.35));
   // ruedas
-  const tyre = new THREE.CylinderGeometry(R, R, 0.22, 24), hub = new THREE.CylinderGeometry(0.2, 0.2, 0.225, 16);
-  [[-1, -1.42], [1, -1.42], [-1, 1.40], [1, 1.40]].forEach(([s, z]) => {
-    const t = new THREE.Mesh(tyre, black); t.rotation.z = Math.PI / 2; t.position.set(s * (W / 2 - 0.12), R, z); t.castShadow = true; g.add(t);
+  const tyre = new THREE.CylinderGeometry(R, R, 0.24, 24), hub = new THREE.CylinderGeometry(R * 0.62, R * 0.62, 0.245, 16);
+  [-wb / 2, wb / 2].forEach((z) => [-1, 1].forEach((s) => {
+    const t = new THREE.Mesh(tyre, black); t.rotation.z = Math.PI / 2; t.position.set(s * (W / 2 - 0.13), R, z); t.castShadow = true; g.add(t);
     const h = new THREE.Mesh(hub, rim); h.rotation.z = Math.PI / 2; h.position.copy(t.position); h.position.x += s * 0.005; g.add(h);
-  });
+  }));
   return g;
 }
 
@@ -58,19 +78,20 @@ export const CAR_PRESETS = {
 };
 
 export function buildCars(ctx) {
-  const state = CARS.map((c) => ({ x: c.x, z: c.z, rot: 0 }));
+  const state = CARS.map((c, i) => ({ i, x: c.x, z: c.z, rot: 0 }));
   const cop = POOL.coping, Lmax = Math.max(...POOL.sizes.map((q) => q.L));
   const fixed = [
     { x0: POOL.x0 - cop, z0: POOL.z0 - cop, x1: POOL.x0 + Lmax + cop, z1: POOL.z1 + cop },
     { x0: PLANTER[0], z0: PLANTER[1], x1: PLANTER[2], z1: PLANTER[3] },
   ];
   const boxOf = (st, out = {}) => {
+    const { L, W } = CARS[st.i];
     const hx = (st.rot % 2 ? L : W) / 2, hz = (st.rot % 2 ? W : L) / 2;
     return Object.assign(out, { x0: st.x - hx, z0: st.z - hz, x1: st.x + hx, z1: st.z + hz });
   };
   const cols = [];
   const cars = CARS.map((c, i) => {
-    const g = makeCar(c.color); g.position.set(c.x, 0, c.z); g.userData.carIndex = i;
+    const g = makeCar(c); g.position.set(c.x, 0, c.z); g.userData.carIndex = i;
     g.traverse((o) => { o.userData.carIndex = i; });
     ctx.G.site.add(g);
     const col = { box: boxOf(state[i]), fn: () => g.visible, car: i };

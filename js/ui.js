@@ -195,6 +195,8 @@ export class UI {
       if ($('opt-dining').value === 'plano') this.app.ctx.furn.moveDining(v ? -0.30 : 0, 0, 0);
       this.app.nav.invalidateTargets();
     };
+    // opción 3: por defecto con despensa y desayunador (el desayunador junto al frigorífico)
+    if (LAYOUT === 'op3') { $('opt-pantry').value = 'despensa-esquina'; $('opt-pantry').onchange(); }
     this.onDiningDragged = () => { $('opt-dining').value = 'libre'; };
     $('opt-kitchen').onchange = () => { G.kitchen.visible = $('opt-kitchen').checked; this.app.nav.invalidateTargets(); };
     $('opt-porch').onchange = () => { this.app.ctx.setPorch($('opt-porch').value); this.app.nav.invalidateTargets(); };
