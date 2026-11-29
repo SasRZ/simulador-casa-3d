@@ -361,6 +361,7 @@ export class UI {
   // ---------------------------------------------------------------- herramientas
   _tools() {
     $('measure').onclick = () => this.toggleMeasure();
+    $('q-measure').onclick = () => this.toggleMeasure();
     $('measure-clear').onclick = () => { this.app.nav.clearMeasure(); $('measure-info').textContent = ''; };
     $('shot').onclick = () => {
       const a = this.app; a.renderer.render(a.scene, a.nav.camera);
@@ -374,6 +375,9 @@ export class UI {
   toggleMeasure() {
     this.measure = !this.measure; this.app.nav.setMeasure(this.measure);
     $('measure').classList.toggle('active', this.measure);
+    $('q-measure').classList.toggle('active', this.measure);
+    // en móvil/tableta el menú tapa la escena: se cierra para poder tocar los dos puntos
+    if (this.measure && document.body.classList.contains('touch')) this.togglePanel(true);
     if (!this.measure) { this.app.nav.clearMeasure(); $('measure-info').textContent = ''; } else $('measure-info').textContent = 'Haz clic en dos puntos de la escena.';
     this.updateHelp();
   }
