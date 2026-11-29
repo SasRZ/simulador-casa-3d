@@ -10,6 +10,8 @@
 //  Todo es PROPUESTA: distribuciones tipo hechas con las medidas del plano.
 // ============================================================================
 
+import { LAYOUT, KITCHEN_SOUTH } from './plan.js';
+
 // ---------------------------------------------------------------- estilos
 // colors: tintes de los materiales del mobiliario (las maderas son un tinte sobre la veta),
 // wall: color de las paredes interiores.
@@ -260,3 +262,81 @@ export const AVISOS = [
   ['warn', '<b>Tele de 98":</b> mide 2,17 × 1,22 m y cabe de sobra en la pared del salón (5 m libres). Con el sofá en «TV» los ojos quedan a unos 2,3 m y para 98" se recomiendan 2,5–3,7 m: se ve bien pero algo cerca. Con 85" o menos la distancia es ideal.'],
   ['warn', '<b>Sin datos:</b> enchufes, tomas de TV y cuadro eléctrico no están en el plano. Compruébalo en la obra.'],
 ];
+
+// ============================================================================
+//  Comedor: punto de giro del bloque mesa + sillas y zona por la que se puede mover
+// ============================================================================
+export const DINING = {
+  piv: { x: 6.53, z: 17.45 }, long: 'z', x0: 2.4, x1: 7.45, z0: 15.0, z1: 20.9,
+  presets: { plano: [0, 0, 0], oeste: [-0.6, 0, 0], corredera: [-0.55, -1.25, 0], girada: [-0.55, -0.6, 1] },
+};
+
+// ============================================================================
+//  DISTRIBUCIONES ALTERNATIVAS (opciones 1 y 2): recoloca el mobiliario
+// ============================================================================
+if (LAYOUT !== 'actual') adaptToLayout();
+
+function adaptToLayout() {
+  const op2 = LAYOUT === 'op2';
+  // ---- comedor dentro de la cocina (mesa de 6 a lo largo, como el dibujo)
+  const cx = op2 ? 8.83 : 8.88, cz = op2 ? 15.98 : 16.31;
+  Object.assign(DINING, {
+    piv: { x: cx, z: cz }, long: 'x', x0: 2.4, x1: 10.05, z0: 14.95, z1: KITCHEN_SOUTH - 0.10,
+    presets: { plano: [0, 0, 0], girada: [0, 0.25, 1] },
+  });
+  const pos = {
+    'mesa-comedor': { x: cx, z: cz, face: 'e' },
+    colgante0: { x: cx - 0.45, z: cz }, colgante1: { x: cx + 0.45, z: cz },
+  };
+  [-0.6, 0, 0.6].forEach((dx, i) => {
+    pos[`silla-o${i}`] = { x: cx + dx, z: cz - 0.66, face: 's' };
+    pos[`silla-e${i}`] = { x: cx + dx, z: cz + 0.66, face: 'n' };
+  });
+  // ---- sala: sofá en L mirando a la tele (como el dibujo); plantas fuera del paso del recibidor
+  Object.assign(pos, {
+    'sofa-l': { x: 4.95, z: 17.45, w: 3.20, mirror: true },
+    'planta-salon2': { x: 2.50, z: 20.30 },
+    'planta-salon3': { x: 6.85, z: 19.85 },
+    // dormitorio principal: la cómoda pasa a la pared del pasillo, entre la puerta y la corredera del vestidor
+    'comoda-d1': { x: 6.10, z: 28.87, w: 0.90 },
+  });
+  for (const it of FURNITURE) if (pos[it.id]) Object.assign(it, pos[it.id]);
+
+  // ---- dormitorio / despacho (antes «dormitorio 2»): x 2,175..5,226 · z 23,52..26,67 libres
+  for (let i = FURNITURE.length - 1; i >= 0; i--) if (FURNITURE[i].room === 'dorm2') FURNITURE.splice(i, 1);
+  const R = 'dorm2';
+  FURNITURE.push(
+    // dos camas de 90
+    bed('d2-cama1', R, 'd2:dos', 2.75, 24.47, 0.90, 1.90, 's', { throw: 'mustard' }), bed('d2-cama2', R, 'd2:dos', 4.55, 24.47, 0.90, 1.90, 's'),
+    night('d2-mesita', R, 'd2:dos', 3.65, 23.72, 's'),
+    // doble (como el dibujo: cabecero en la pared del baño)
+    bed('d2-cama-db', R, 'd2:doble', 3.65, 24.52, 1.50, 2.00, 's', { h: 0.60 }),
+    P({ id: 'd2-cabecero', v: 'd2:doble', name: 'Cabecero tapizado', room: R, kind: 'headboard', x: 3.65, z: 23.555, w: 1.60, d: 0.07, h: 1.00, y: 0.25, face: 's', headboard: true }),
+    night('d2-mes1', R, 'd2:doble', 2.62, 23.72, 's'), night('d2-mes2', R, 'd2:doble', 4.68, 23.72, 's'),
+    P({ id: 'd2-comoda', v: 'd2:doble', name: 'Cómoda', room: R, kind: 'sideboard', x: 5.0, z: 25.45, w: 1.10, d: 0.45, h: 0.80, legs: 0.18, face: 'w' }),
+    art('d2-cuadro-db', R, 'd2:doble', 3.65, 23.54, 1.35, 1.0, 0.6, 's'),
+    rug('d2-alf-db', R, 'd2:doble', 3.65, 25.2, 2.0, 1.4),
+    P({ id: 'baul-d2', v: 'd2:doble', name: 'Baúl de madera a los pies de la cama', room: R, kind: 'trunk', x: 3.65, z: 25.86, w: 1.00, d: 0.45, h: 0.48, face: 'n', styles: ['rustico', 'boho', 'vintage'] }),
+    // juvenil
+    bed('d2-cama-j', R, 'd2:juvenil', 2.65, 24.47, 0.90, 1.90, 's', { throw: 'mustard' }),
+    night('d2-mes-j', R, 'd2:juvenil', 3.35, 23.72, 's'),
+    desk('d2-mesa-j', R, 'd2:juvenil', 4.926, 24.30, 1.20, 'w'), chair('d2-silla-j', R, 'd2:juvenil', 4.30, 24.30, 'e'),
+    shelf('d2-est-j', R, 'd2:juvenil', 5.06, 25.60, 0.80, 'w'),
+    rug('d2-alf-j', R, 'd2:juvenil', 3.75, 25.25, 1.6, 1.0),
+    // despacho / estudio
+    desk('d2-mesa-o', R, 'd2:despacho', 2.475, 24.40, 1.40, 'e'), chair('d2-silla-o', R, 'd2:despacho', 3.12, 24.40, 'w'),
+    sofabed('d2-sofa-o', R, 'd2:despacho', 4.80, 24.60, 'w'),
+    { ...shelf('d2-est-o', R, 'd2:despacho', 3.65, 23.68, 0.90, 's'), notStyles: ['industrial'] },
+    P({ id: 'd2-taquilla', v: 'd2:despacho', name: 'Taquilla metálica', room: R, kind: 'locker', x: 3.65, z: 23.71, w: 0.90, d: 0.38, h: 1.80, face: 's', styles: ['industrial'] }),
+    art('d2-cuadro-o', R, 'd2:despacho', 5.21, 24.60, 1.45, 1.0, 0.6, 'w'),
+  );
+
+  // ---- usos por estancia: por defecto, lo que dibuja el plano (sofá en L y camas dobles)
+  VARIANTS.salon = { tv: 'TV: sofá en L mirando a la tele (plano)', conv: 'Conversación: dos sofás enfrentados' };
+  const dbl = { doble: 'Dormitorio doble (cama 150, como el plano)', dos: 'Dos camas de 90', juvenil: BED_USES.juvenil, despacho: BED_USES.despacho };
+  VARIANTS.d2 = { ...dbl }; VARIANTS.d3 = { ...dbl }; VARIANTS.d4 = { ...dbl };
+  Object.assign(VARIANT_LABELS, { salon: 'Sala', d2: 'Dormitorio / despacho', d3: 'Dormitorio 3', d4: 'Dormitorio 2' });
+  Object.assign(ROOM_NAMES, { salon: 'Sala y cocina-comedor', dorm1: 'Dormitorio principal', dorm2: 'Dormitorio / despacho', dorm3: 'Dormitorio 3', dorm4: 'Dormitorio 2' });
+  AVISOS.splice(2, 1, ['ok', '<b>Comedor en la cocina:</b> mesa de 190 × 90 con 6 sillas, como el dibujo. Se puede mover a la sala arrastrándola o con «Mesa del comedor».']);
+  AVISOS.push(['warn', `<b>Distribución ${op2 ? '2' : '1'}:</b> es una propuesta sobre la misma casa; tabiques, puertas y baños nuevos están encajados en la envolvente del plano de la promotora. Algunas ventanas cambian (ver «Datos estimados»).`]);
+}

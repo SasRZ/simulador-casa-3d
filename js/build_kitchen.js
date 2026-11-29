@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { CFG } from './config.js';
 import { box } from './helpers.js';
+import { LAYOUT, KITCHEN_SOUTH } from './plan.js';
 
 export function buildKitchen(ctx) {
   const { M, G } = ctx;
@@ -23,6 +24,7 @@ export function buildKitchen(ctx) {
   const upper = (x0, z0, x1, z1) => g.add(box(x0, K.upperBottom, z0, x1, K.upperTop, z1, front));
   const tall = (x0, z0, x1, z1) => { g.add(box(x0, 0, z0, x1, K.tallH, z1, front)); ctx.colliders.push({ x0, z0, x1, z1 }); };
   const splash = (x0, z0, x1, z1) => g.add(box(x0, top, z0, x1, K.upperBottom, z1, M.tileKitchen));
+  if (LAYOUT !== 'actual') { altKitchen(ctx, { base, upper, tall, splash, top }); return; }
 
   // ---- Frente norte (z 14,754..15,35): fregadero bajo la ventana (x 8,125..9,327)
   base(7.527, 14.754, 10.13, 15.35, 's');
@@ -50,6 +52,33 @@ export function buildKitchen(ctx) {
   base(7.527, 19.474, 9.90, 20.075, 'n');
   splash(7.527, 20.06, 9.90, 20.075);
   upper(7.527, 20.075 - K.upperDepth, 9.90, 20.075);
+}
+
+// Cocina de las opciones 1 y 2 (planta_01 / planta_02): cocina en L con el frente largo al sur
+// (placa y fregadero), columna de frigorífico y bajos al este bajo la ventana, mesa de 6 al norte.
+// En la opción 2 el frente sur sube 0,57 m y detrás quedan armarios que se abren al recibidor.
+function altKitchen(ctx, { base, upper, tall, splash, top }) {
+  const { M, G } = ctx;
+  const K = CFG.kitchen, g = G.kitchen;
+  const zs = KITCHEN_SOUTH, zb = LAYOUT === 'op2' ? 19.50 : 20.075;     // frente y fondo del tramo sur
+  // ---- tramo sur: placa a la izquierda, lavavajillas y fregadero a la derecha
+  base(7.527, zs, 10.575, zb, 'n');
+  splash(7.527, zb - 0.015, 10.575, zb);
+  g.add(box(8.15, top, zs + 0.06, 8.75, top + 0.006, zs + 0.56, M.hob));            // placa
+  g.add(box(8.20, 0.12, zs - 0.012, 8.70, 0.80, zs + 0.002, M.blackGlass));          // horno bajo la placa
+  g.add(box(8.10, 1.60, zb - 0.45, 8.80, 1.75, zb, M.inox));                         // campana
+  g.add(box(8.35, 1.75, zb - 0.25, 8.55, CFG.H.lowCeiling, zb, M.inox));
+  upper(7.527, zb - K.upperDepth, 8.05, zb);
+  upper(8.90, zb - K.upperDepth, 10.575, zb);
+  g.add(box(9.40, top - 0.17, zs + 0.10, 9.95, top + 0.002, zs + 0.50, M.inoxDark));  // seno
+  g.add(box(9.66, top, zb - 0.10, 9.70, top + 0.30, zb - 0.06, M.chrome), box(9.66, top + 0.27, zb - 0.30, 9.70, top + 0.30, zb - 0.06, M.chrome));
+  g.add(box(8.80, 0.12, zs - 0.012, 9.40, K.baseH - 0.02, zs + 0.002, M.inox));      // lavavajillas
+  // ---- tramo este: columna del frigorífico + bajos bajo la ventana (z 17,47..18,17)
+  tall(10.08, 16.75, 10.726, 17.35);
+  g.add(box(10.066, 0.05, 16.77, 10.08, K.tallH - 0.05, 17.33, M.inox));
+  base(10.13, 17.35, 10.726, zs, 'w');
+  splash(10.71, 17.35, 10.726, zs);
+  upper(10.726 - K.upperDepth, 18.25, 10.726, zs);
 }
 
 // Isla opcional (propuesta): 0,90 × 1,80 m en el centro de la cocina, con 3 taburetes hacia el salón.

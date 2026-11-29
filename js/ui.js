@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CFG, ESTIMATES } from './config.js';
-import { ROOMS, ROOM_LIGHT_GROUPS } from './plan.js';
-import { FURNITURE, VARIANTS, VARIANT_LABELS, STYLES, AVISOS, ROOM_NAMES } from './furniture_data.js';
+import { ROOMS, ROOM_LIGHT_GROUPS, LAYOUT, LAYOUTS } from './plan.js';
+import { FURNITURE, VARIANTS, VARIANT_LABELS, STYLES, AVISOS, ROOM_NAMES, DINING } from './furniture_data.js';
 const GHOST = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide });
 import { FLOOR_OPTIONS } from './materials.js';
 import { sunPosition, localToUtc, sunTimes, fmtMin, bearingName } from './sun.js';
@@ -162,7 +162,20 @@ export class UI {
     $('opt-floor').onchange = () => this.app.ctx.setFloor($('opt-floor').value);
     $('opt-hall-door').onchange = () => { this.app.ctx.setHallSlider($('opt-hall-door').value); this.app.nav.invalidateTargets(); };
     this._paint();
-    const PRESETS = { plano: [0, 0, 0], oeste: [-0.6, 0, 0], corredera: [-0.55, -1.25, 0], girada: [-0.55, -0.6, 1] };
+    // distribución interior: al cambiarla se recarga la página con la nueva planta
+    $('opt-dist').innerHTML = LAYOUTS.map((l) => `<option value="${l.id}">${l.name}</option>`).join('');
+    $('opt-dist').value = LAYOUT;
+    $('opt-dist').onchange = () => {
+      const v = $('opt-dist').value;
+      try { localStorage.setItem('villa04-dist', v); } catch (e) { /* */ }
+      const u = new URL(location.href); u.searchParams.set('dist', v); location.href = u.toString();
+    };
+    const PRESETS = DINING.presets;
+    [...$('opt-dining').options].forEach((o) => { if (o.value !== 'libre') o.hidden = !PRESETS[o.value]; });
+    if (LAYOUT !== 'actual') {
+      $('opt-dining').querySelector('option[value="plano"]').textContent = 'Como el dibujo (en la cocina)';
+      $('row-island').hidden = true;      // la mesa de 6 ocupa el sitio de la isla
+    }
     const setDining = (k) => { const pr = PRESETS[k]; if (pr) this.app.ctx.furn.moveDining(...pr); this.app.nav.invalidateTargets(); };
     $('opt-tv').onchange = () => { this.app.ctx.furn.setTV(+$('opt-tv').value); this.app.nav.invalidateTargets(); };
     $('opt-dining').onchange = () => setDining($('opt-dining').value);

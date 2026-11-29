@@ -255,6 +255,7 @@ function buildSlider(ctx, s) {
 }
 
 function buildDoor(ctx, d) {
+  if (d.slide) return buildSlidingDoor(ctx, d);
   const { M, G } = ctx;
   const [fx0, fz0, fx1, fz1] = d.frame;
   const horiz = (fx1 - fx0) >= (fz1 - fz0);
@@ -287,6 +288,37 @@ function buildDoor(ctx, d) {
   addPickable(ctx, pivot, op); ctx.openables.push(op);
   ctx.dynColliders.push({ box: col, op });
   ctx.doors[d.id] = { op, pivot };
+}
+
+// Puerta corredera de paso (vista): la hoja va pegada a una cara del tabique y corre a lo largo de él.
+// slide.side = cara (+1 hacia +x/+z, -1 hacia -x/-z); slide.dir = sentido en el que se abre.
+function buildSlidingDoor(ctx, d) {
+  const { M, G } = ctx;
+  const [fx0, fz0, fx1, fz1] = d.frame;
+  const horiz = (fx1 - fx0) >= (fz1 - fz0);
+  const { side, dir } = d.slide;
+  const a0 = horiz ? fx0 : fz0, a1 = horiz ? fx1 : fz1, L = Math.max(d.L, a1 - a0 + 0.06);
+  const off = side > 0 ? (horiz ? fz1 : fx1) + 0.025 : (horiz ? fz0 : fx0) - 0.025;
+  const jt = 0.035;
+  // jambas y dintel lacados
+  if (horiz) G.structure.add(box(fx0, 0, fz0 - 0.01, fx0 + jt, d.h, fz1 + 0.01, M.white), box(fx1 - jt, 0, fz0 - 0.01, fx1, d.h, fz1 + 0.01, M.white), box(fx0, d.h - jt, fz0 - 0.01, fx1, d.h, fz1 + 0.01, M.white));
+  else G.structure.add(box(fx0 - 0.01, 0, fz0, fx1 + 0.01, d.h, fz0 + jt, M.white), box(fx0 - 0.01, 0, fz1 - jt, fx1 + 0.01, d.h, fz1, M.white), box(fx0 - 0.01, d.h - jt, fz0, fx1 + 0.01, d.h, fz1, M.white));
+  // carril
+  const r0 = Math.min(a0, a0 + dir * L) - 0.03, r1 = Math.max(a1, a1 + dir * L) + 0.03;
+  G.structure.add(horiz ? box(r0, d.h, off - 0.03, r1, d.h + 0.06, off + 0.03, M.white) : box(off - 0.03, d.h, r0, off + 0.03, d.h + 0.06, r1, M.white));
+  const leaf = new THREE.Group(); G.structure.add(leaf);
+  const c0 = (a0 + a1) / 2 - L / 2;
+  const panel = horiz ? box(c0, 0.01, off - 0.018, c0 + L, d.h - 0.01, off + 0.018, M.door) : box(off - 0.018, 0.01, c0, off + 0.018, d.h - 0.01, c0 + L, M.door);
+  const hc = dir > 0 ? c0 + 0.06 : c0 + L - 0.06;
+  const hnd = horiz ? box(hc - 0.01, 0.9, off - 0.03, hc + 0.01, 1.15, off + 0.03, M.chrome) : box(off - 0.03, 0.9, hc - 0.01, off + 0.03, 1.15, hc + 0.01, M.chrome);
+  leaf.add(panel, hnd);
+  const col = horiz ? { x0: fx0, z0: fz0 - 0.03, x1: fx1, z1: fz1 + 0.03 } : { x0: fx0 - 0.03, z0: fz0, x1: fx1 + 0.03, z1: fz1 };
+  const travel = dir * (a1 - a0 - 0.08);
+  const op = new Openable(d.name, (e) => { if (horiz) leaf.position.x = travel * e; else leaf.position.z = travel * e; }, col);
+  op.speed = 1.6;
+  addPickable(ctx, leaf, op); ctx.openables.push(op);
+  ctx.dynColliders.push({ box: col, op });
+  ctx.doors[d.id] = { op, pivot: leaf };
 }
 
 function buildWardrobe(ctx, w) {

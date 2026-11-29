@@ -40,6 +40,7 @@
         <button data-mode="walk">Caminar</button>
         <button data-mode="top">Planta</button>
       </div>
+      <label class="row dist-row"><span>Distribución</span><select id="opt-dist"></select></label>
       <div class="quick" id="quick">
         <label><input type="checkbox" id="q-labels" checked> Nombres</label>
         <label><input type="checkbox" id="q-areas" checked> m²</label>
@@ -117,7 +118,7 @@
         <p class="info">Para moverla a tu gusto: en «Planta» u «Órbita», arrastra la mesa (o una silla) con el ratón o el dedo.</p>
         <h3 class="sub">Cocina</h3>
         <label class="row"><input type="checkbox" id="opt-kitchen" checked> Muebles de cocina del plano (se entrega sin muebles)</label>
-        <label class="row"><input type="checkbox" id="opt-island"> Isla de cocina 90 × 180 con 3 taburetes</label>
+        <label class="row" id="row-island"><input type="checkbox" id="opt-island"> Isla de cocina 90 × 180 con 3 taburetes</label>
         <h3 class="sub">Textiles</h3>
         <label class="row"><input type="checkbox" id="opt-curtains"> Cortinas y estores cerrados</label>
         <label class="row" hidden><input type="checkbox" id="opt-lift"> Mesa de centro elevada</label>

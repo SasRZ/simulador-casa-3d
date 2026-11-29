@@ -149,3 +149,6 @@ details.sec .sec-body { padding: 0 0 12px; }
 details.sec .sec-body > h3.sub:first-child { margin-top: 0; }
 body.touch details.sec > summary { padding: 13px 2px; font-size: 14px; }
 body.touch .quick { font-size: 13px; }
+.dist-row { margin: 8px 0 4px; }
+.dist-row span { flex: 0 0 auto; color: var(--fg); font-weight: 600; }
+.dist-row select { flex: 1; min-width: 0; }

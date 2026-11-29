@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FURNITURE, STYLES, VARIANTS, STYLE_ALIAS, TV_SIZES } from './furniture_data.js';
+import { FURNITURE, STYLES, VARIANTS, STYLE_ALIAS, TV_SIZES, DINING as DCFG } from './furniture_data.js';
 import { makeStyled } from './build_styles.js';
 
 // Mobiliario propuesto. Cada pieza se construye en coordenadas locales (frente = +z, centro de la huella en x,z = 0,
@@ -387,7 +387,7 @@ export function buildFurniture(ctx) {
   const visibleIds = new Set();
   // Grupo del comedor (mesa + sillas + colgantes): se puede mover y girar como un bloque
   const DINING = /^(mesa-comedor|silla-[oe]\d|colgante\d)$/;
-  const PIV = { x: 6.53, z: 17.45 };
+  const PIV = DCFG.piv;
   const dining = { dx: 0, dz: 0, rot: 0 };
   const diningPos = (it) => {
     const ox = it.x - PIV.x, oz = it.z - PIV.z;
@@ -420,6 +420,7 @@ export function buildFurniture(ctx) {
       const build = B[it.kind]; if (!build) { console.warn('Sin constructor para', it.kind); continue; }
       const g = new THREE.Group();
       build(it, g, F, ctx);
+      if (it.mirror) g.scale.x = -1;     // pieza simétrica (p. ej. chaise al otro lado)
       const inner = new THREE.Group(); inner.add(g);
       inner.position.set(it.x, it.y, it.z); inner.rotation.y = ROT[it.face];
       inner.userData.item = it;
@@ -453,10 +454,11 @@ export function buildFurniture(ctx) {
   ctx.furn.isDining = (o) => { while (o) { if (o.userData?.item && DINING.test(o.userData.item.id)) return true; o = o.parent; } return false; };
   ctx.furn.moveDining = (dx, dz, rot) => {
     if (dx !== undefined) dining.dx = dx; if (dz !== undefined) dining.dz = dz; if (rot !== undefined) dining.rot = ((rot % 4) + 4) % 4;
-    // límites: dentro del salón-comedor (x 2,4..7,4 · z 15,0..20,9)
-    const half = dining.rot % 2 ? { x: 1.05, z: 0.75 } : { x: 0.75, z: 1.05 };
-    dining.dx = Math.max(2.4 + half.x - PIV.x, Math.min(7.45 - half.x - PIV.x, dining.dx));
-    dining.dz = Math.max(15.0 + half.z - PIV.z, Math.min(20.9 - half.z - PIV.z, dining.dz));
+    // límites: dentro de la zona del comedor (salón-comedor o, en las opciones 1 y 2, sala + cocina-comedor)
+    const alongZ = (DCFG.long === 'z') !== !!(dining.rot % 2);
+    const half = alongZ ? { x: 0.75, z: 1.05 } : { x: 1.05, z: 0.75 };
+    dining.dx = Math.max(DCFG.x0 + half.x - PIV.x, Math.min(DCFG.x1 - half.x - PIV.x, dining.dx));
+    dining.dz = Math.max(DCFG.z0 + half.z - PIV.z, Math.min(DCFG.z1 - half.z - PIV.z, dining.dz));
     placeDining();
   };
   ctx.furn.diningCenter = () => ({ x: PIV.x + dining.dx, z: PIV.z + dining.dz });
