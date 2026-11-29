@@ -333,6 +333,7 @@ function buildWardrobe(ctx, w) {
   const len = Math.abs(u[0]) > 0.5 ? w.x1 - w.x0 : w.z1 - w.z0;
   const depth = Math.abs(o[0]) > 0.5 ? w.x1 - w.x0 : w.z1 - w.z0;
   const root = new THREE.Group(); root.position.set(start[0], 0, start[1]); root.rotation.y = angleOf(u[0], u[1]); G.structure.add(root);
+  (ctx.wardrobes ||= {})[w.id] = root;
   const dh = CFG.wardrobeDoorHeight;
   const add = (x0, y0, z0, x1, y1, z1, m) => { root.add(box(x0, y0, z0, x1, y1, z1, m)); };
   // interior: balda alta, barra, fondo y laterales
@@ -356,7 +357,30 @@ function buildWardrobe(ctx, w) {
     const op = new Openable(w.name, (e) => { pivot.rotation.y = a0 + (a1 - a0) * e; });
     addPickable(ctx, pivot, op); ctx.openables.push(op);
   }
-  ctx.colliders.push({ x0: w.x0, z0: w.z0, x1: w.x1, z1: w.z1 });
+  if (w.optional) ctx.dynColliders.push({ box: { x0: w.x0, z0: w.z0, x1: w.x1, z1: w.z1 }, fn: () => root.visible });
+  else ctx.colliders.push({ x0: w.x0, z0: w.z0, x1: w.x1, z1: w.z1 });
+  if (w.bench) buildDressingBench(ctx, w, root);
+}
+
+// Alternativa al armario opcional: banco tapizado para vestirse y espejo de cuerpo entero en la pared.
+function buildDressingBench(ctx, w, wardrobe) {
+  const { M, G } = ctx;
+  const g = new THREE.Group(); g.name = 'banco del vestidor'; g.visible = false; G.structure.add(g);
+  const xc = (w.x0 + w.x1) / 2, zw = w.front === 'n' ? w.z1 : w.z0, s = w.front === 'n' ? -1 : 1;   // pared y hacia dónde mira
+  const z0 = zw + s * 0.06, z1 = zw + s * 0.46, za = Math.min(z0, z1), zb = Math.max(z0, z1);
+  const fabric = new THREE.MeshStandardMaterial({ color: 0x9c9187, roughness: 0.95 });
+  g.add(box(xc - 0.70, 0.30, za, xc + 0.70, 0.46, zb, fabric));                       // asiento tapizado
+  [[-0.64, za + 0.04], [0.60, za + 0.04], [-0.64, zb - 0.08], [0.60, zb - 0.08]].forEach(([dx, z]) => g.add(box(xc + dx, 0, z, xc + dx + 0.04, 0.30, z + 0.04, M.wood)));
+  g.add(box(xc - 0.62, 0.10, za + 0.05, xc + 0.62, 0.12, zb - 0.05, M.wood));          // balda para zapatos
+  // espejo de cuerpo entero y percha de pared
+  const mirror = new THREE.MeshStandardMaterial({ color: 0xdfe6ea, roughness: 0.04, metalness: 0.9 });
+  const zm = zw + s * 0.012, zf = zw + s * 0.02;
+  g.add(box(xc - 0.33, 0.62, Math.min(zw, zf), xc + 0.33, 2.02, Math.max(zw, zf), M.wood));
+  g.add(box(xc - 0.30, 0.65, Math.min(zw, zm + s * 0.01), xc + 0.30, 1.99, Math.max(zw, zm + s * 0.01), mirror));
+  [-0.55, 0.55].forEach((dx) => g.add(box(xc + dx - 0.12, 1.70, Math.min(zw, zw + s * 0.05), xc + dx + 0.12, 1.72, Math.max(zw, zw + s * 0.05), M.chrome)));
+  g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  ctx.dynColliders.push({ box: { x0: xc - 0.70, z0: za, x1: xc + 0.70, z1: zb }, fn: () => g.visible });
+  (ctx.setWardrobeOn ||= {})[w.id] = (on) => { wardrobe.visible = on; g.visible = !on; };
 }
 
 // ---------------------------------------------------------------------------

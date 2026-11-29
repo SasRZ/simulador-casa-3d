@@ -325,7 +325,7 @@ const WARDROBES1 = [
   { id: 'a-dd', name: 'Armario dormitorio / despacho', x0: 2.175, x1: 4.20, z0: 26.67, z1: 27.267, front: 'n', leaves: 4 },
   { id: 'a-vest', name: 'Armarios del vestidor (lado del dormitorio 3)', x0: 6.427, x1: XVB, z0: ZV, z1: 28.25, front: 's', leaves: 4 },
   // segunda fila contra la fachada: el vestidor queda como un pasillo entre las dos correderas
-  { id: 'a-vest-s', name: 'Armarios del vestidor (lado de la fachada)', x0: 6.427, x1: XVB, z0: 29.80, z1: 30.418, front: 'n', leaves: 4 },
+  { id: 'a-vest-s', name: 'Armarios del vestidor (lado de la fachada)', x0: 6.427, x1: XVB, z0: 29.80, z1: 30.418, front: 'n', leaves: 4, optional: true, bench: true },
   ...(OP2 ? [{ id: 'a-rec', name: 'Armarios del recibidor', x0: 7.527, x1: 9.946, z0: 19.55, z1: 20.176, front: 's', leaves: 4 }] : []),
 ];
 const R_BANO = [2.175, 21.816, 5.226, 23.42], R_BANOP = [XVB + 0.10, ZV, 10.126, 30.418];
