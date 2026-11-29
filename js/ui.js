@@ -175,6 +175,7 @@ export class UI {
     if (LAYOUT !== 'actual') {
       $('opt-dining').querySelector('option[value="plano"]').textContent = 'Como el dibujo (en la cocina)';
       $('row-island').hidden = true;      // la mesa de 6 ocupa el sitio de la isla
+      $('row-hall-door').hidden = true;   // en las opciones 1-3 ya hay corredera empotrada en la boca del pasillo
       $('row-pantry').hidden = false;     // despensa y desayunador en la pared este (solo opciones 1-3)
       $('row-vest').hidden = !this.app.ctx.setWardrobeOn?.['a-vest-s'];
     }

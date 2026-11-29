@@ -308,6 +308,8 @@ const WALLS1 = [
     W('d3-d2', 5.326, 27.515, 6.427, 27.616, [[5.427, 6.226, 0, DP]]),   // fondo del pasillo (puerta del principal)
     W('d3-vest', 6.427, 27.415, 10.126, 27.515),                         // dormitorio 3 ↔ vestidor y baño
   ] : []),
+  // boca del pasillo de la zona de noche: dintel sobre la corredera empotrada
+  W('pas-n', 5.326, 21.715, 6.326, 21.816, [[5.326, 6.326, 0, DP]]),
   // vestidor ↔ baño principal
   W('v-b', XVB, ZV, XVB + 0.10, 30.418, [[VA, VB, 0, DP]]),
 ];
@@ -318,6 +320,8 @@ const DOORS1 = [
   { id: 'd-dorm2', name: 'Puerta dormitorio / despacho', hinge: [5.226, 27.18], closed: [0, -1], open: [-1, 0], L: 0.76, h: DP, frame: [5.226, 26.40, 5.326, 27.20] },
   { id: 'd-dorm3', name: 'Puerta dormitorio 3', hinge: [6.427, OP3 ? 27.33 : 27.38], closed: [0, -1], open: [1, 0], L: 0.76, h: DP, frame: OP3 ? [6.326, 26.55, 6.427, 27.35] : [6.326, 26.60, 6.427, 27.40] },
   { id: 'd-dorm1', name: 'Puerta dormitorio principal', hinge: [5.447, 27.616], closed: [1, 0], open: [0, 1], L: 0.76, h: DP, frame: [5.427, 27.515, 6.226, 27.616] },
+  // corredera empotrada al inicio del pasillo de la zona de noche: se mete en el muro del dormitorio 2
+  { id: 'd-pasillo', name: 'Corredera del pasillo (zona de noche)', slide: { side: 1, dir: 1, pocket: true }, L: 1.00, h: DP, frame: [5.326, 21.715, 6.326, 21.816] },
   // correderas del vestidor: empotradas (casoneto), con el hueco en el centro del tabique; la hoja
   // se mete dentro del tramo de tabique que llega a la fachada (como el dibujo)
   { id: 'd-vest', name: 'Corredera del vestidor', slide: { side: 1, dir: OP3B ? -1 : 1, pocket: true }, L: 0.90, h: DP, frame: [6.326, DA, 6.427, DB] },
