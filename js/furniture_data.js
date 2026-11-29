@@ -297,8 +297,8 @@ function adaptToLayout() {
     'sofa-l': { x: 4.95, z: 17.45, w: 3.20, mirror: true },
     'planta-salon2': { x: 2.50, z: 20.30 },
     'planta-salon3': { x: 6.85, z: 19.85 },
-    // dormitorio principal: la cómoda pasa a la pared del pasillo, entre la puerta y la corredera del vestidor
-    'comoda-d1': { x: 6.10, z: 28.87, w: 0.90 },
+    // dormitorio principal: la cómoda pasa a la pared del vestidor, entre la corredera y la fachada
+    'comoda-d1': { x: 6.10, z: 29.90, w: 0.90 },
   });
   if (op3) {
     // dormitorio principal con cama de 200 × 200 (como el dibujo de la opción 3)

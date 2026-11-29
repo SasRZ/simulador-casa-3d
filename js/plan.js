@@ -37,6 +37,8 @@ const OP3 = LAYOUT === 'op3';
 const OP2 = LAYOUT === 'op2' || OP3;   // la opción 3 parte de la 2 (misma cocina y recibidor)
 // opción 3: dormitorio 3 10 cm más corto; vestidor 2,01 m y baño principal 1,70 m con lavabo doble
 const ZV = OP3 ? 27.515 : 27.616, XVB = OP3 ? 8.40 : 8.59;
+// hueco de las correderas del vestidor (dormitorio ↔ vestidor ↔ baño principal)
+const VA = 28.50, VB = 29.40;
 
 // Ventanas: eje del muro ('x' = muro horizontal en el plano), tramo [a,b], grosor [t0,t1],
 // tipo (config.win.types) y normal hacia el interior (in: [nx,nz]).
@@ -297,13 +299,13 @@ const WALLS1 = [
   W('dd-d1', 2.175, 27.267, 5.226, 27.367),
   // pasillo (1,00 m libre)
   W('dist-w', 5.226, 21.816, 5.326, 27.616, [[22.55, 23.30, 0, DP], [26.40, 27.20, 0, DP]]),
-  W('dist-e', 6.326, 21.715, 6.427, 30.418, [[23.591, 24.390, 0, DP], OP3 ? [26.55, 27.35, 0, DP] : [26.60, 27.40, 0, DP], [29.30, 30.20, 0, DP]]),
+  W('dist-e', 6.326, 21.715, 6.427, 30.418, [[23.591, 24.390, 0, DP], OP3 ? [26.55, 27.35, 0, DP] : [26.60, 27.40, 0, DP], [VA, VB, 0, DP]]),
   ...(OP3 ? [
     W('d3-d2', 5.326, 27.515, 6.427, 27.616, [[5.427, 6.226, 0, DP]]),   // fondo del pasillo (puerta del principal)
     W('d3-vest', 6.427, 27.415, 10.126, 27.515),                         // dormitorio 3 ↔ vestidor y baño
   ] : []),
   // vestidor ↔ baño principal
-  W('v-b', XVB, ZV, XVB + 0.10, 30.418, [[29.30, 30.20, 0, DP]]),
+  W('v-b', XVB, ZV, XVB + 0.10, 30.418, [[VA, VB, 0, DP]]),
 ];
 const DOORS1 = [
   ...DOORS0.filter((d) => ['d-entrada', 'd-dorm4', 'd-aseo', 'd-lav', 'd-lav-tr', 'd-trastero'].includes(d.id)),
@@ -312,9 +314,10 @@ const DOORS1 = [
   { id: 'd-dorm2', name: 'Puerta dormitorio / despacho', hinge: [5.226, 27.18], closed: [0, -1], open: [-1, 0], L: 0.76, h: DP, frame: [5.226, 26.40, 5.326, 27.20] },
   { id: 'd-dorm3', name: 'Puerta dormitorio 3', hinge: [6.427, OP3 ? 27.33 : 27.38], closed: [0, -1], open: [1, 0], L: 0.76, h: DP, frame: OP3 ? [6.326, 26.55, 6.427, 27.35] : [6.326, 26.60, 6.427, 27.40] },
   { id: 'd-dorm1', name: 'Puerta dormitorio principal', hinge: [5.447, 27.616], closed: [1, 0], open: [0, 1], L: 0.76, h: DP, frame: [5.427, 27.515, 6.226, 27.616] },
-  // correderas del vestidor (corren por dentro del vestidor, hacia el armario)
-  { id: 'd-vest', name: 'Corredera del vestidor', slide: { side: 1, dir: -1 }, L: 0.90, h: DP, frame: [6.326, 29.30, 6.427, 30.20] },
-  { id: 'd-bano1', name: 'Corredera del baño principal', slide: { side: -1, dir: -1 }, L: 0.90, h: DP, frame: [XVB, 29.30, XVB + 0.10, 30.20] },
+  // correderas del vestidor: empotradas (casoneto), con el hueco en el centro del tabique; la hoja
+  // se mete dentro del tramo de tabique que llega a la fachada (como el dibujo)
+  { id: 'd-vest', name: 'Corredera del vestidor', slide: { side: 1, dir: 1, pocket: true }, L: 0.90, h: DP, frame: [6.326, VA, 6.427, VB] },
+  { id: 'd-bano1', name: 'Corredera del baño principal', slide: { side: -1, dir: 1, pocket: true }, L: 0.90, h: DP, frame: [XVB, VA, XVB + 0.10, VB] },
 ];
 const WARDROBES1 = [
   ...WARDROBES0.filter((w) => w.id === 'a-d4'),
