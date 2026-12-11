@@ -58,6 +58,24 @@ export function buildBaths(ctx) {
   M.resin = M.resin || new THREE.MeshStandardMaterial({ color: 0xf7f6f3, roughness: 0.7 });
   M.mirror = M.mirror || new THREE.MeshStandardMaterial({ color: 0xdfe6ea, roughness: 0.02, metalness: 1.0 });
   const B = G.baths;
+  if (LAYOUT === 'op4') {
+    // ---- Baño junto al recibidor (x 2,175..5,31 · z 21,80..23,40): ducha al oeste, inodoro, bidé y lavabo al norte
+    shower(B, M, 2.175, 21.80, 2.99, 23.40, 'e');
+    place(B, 3.385, 21.80 + 0.36, 's', toilet(M));
+    place(B, 3.935, 21.80 + 0.33, 's', bidet(M));
+    place(B, 4.88, 21.80 + 0.225, 's', basin(M, 0.78, 0.45));
+    // ---- Baño principal (x 7,91..10,126 · z 27,60..30,418): inodoro al norte, lavabo doble al este, ducha al fondo
+    place(B, 8.32, 27.60 + 0.36, 's', toilet(M));
+    place(B, 10.126 - 0.225, 28.60, 'w', basin(M, 1.40, 0.45, true));
+    shower(B, M, 7.91, 29.45, 10.126, 30.418, 'n');
+    // ---- Aseo exterior (igual que el plano)
+    shower(B, M, 0.29, 17.36, 1.905, 18.112, 'n');
+    place(B, 1.905 - 0.225, 16.16, 'w', basin(M, 0.70, 0.45));
+    place(B, 1.905 - 0.36, 16.95, 'w', toilet(M));
+    [[2.175, 21.80, 2.99, 23.40], [3.2, 21.80, 5.27, 22.30], [8.12, 27.60, 8.52, 28.20], [9.90, 27.90, 10.126, 29.30], [7.91, 29.45, 10.126, 30.418],
+      [0.29, 17.36, 1.905, 18.112], [1.45, 15.76, 1.905, 17.2]].forEach(([x0, z0, x1, z1]) => ctx.colliders.push({ x0, z0, x1, z1 }));
+    return;
+  }
   if (LAYOUT !== 'actual') {
     // ---- Baño junto al recibidor (x 2,175..5,226 · z 21,816..23,42): ducha al oeste, inodoro y lavabo al norte
     shower(B, M, 2.175, 21.816, 3.05, 23.42, 'e');

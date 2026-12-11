@@ -274,7 +274,8 @@ export const DINING = {
 // ============================================================================
 //  DISTRIBUCIONES ALTERNATIVAS (opciones 1 y 2): recoloca el mobiliario
 // ============================================================================
-if (LAYOUT !== 'actual') adaptToLayout();
+if (LAYOUT === 'op4') adaptToOp4();
+else if (LAYOUT !== 'actual') adaptToLayout();
 
 function adaptToLayout() {
   const op3 = LAYOUT === 'op3', op2 = LAYOUT === 'op2' || op3;
@@ -349,4 +350,81 @@ function adaptToLayout() {
   Object.assign(ROOM_NAMES, { salon: 'Sala y cocina-comedor', dorm1: 'Dormitorio principal', dorm2: 'Dormitorio / despacho', dorm3: 'Dormitorio 3', dorm4: 'Dormitorio 2' });
   AVISOS.splice(2, 1, ['ok', '<b>Comedor en la cocina:</b> mesa de 190 × 90 con 6 sillas, como el dibujo. Se puede mover a la sala arrastrándola o con «Mesa del comedor».']);
   AVISOS.push(['warn', `<b>Distribución ${op3 ? '3' : op2 ? '2' : '1'}:</b> es una propuesta sobre la misma casa; tabiques, puertas y baños nuevos están encajados en la envolvente del plano de la promotora. Algunas ventanas cambian (ver «Datos estimados»).`]);
+}
+
+// ============================================================================
+//  OPCIÓN 4 (plano definitivo V4 UA19 OP1): muebles como los dibuja el plano
+// ============================================================================
+function adaptToOp4() {
+  // ---- comedor: mesa de 160 × 80 con 6 sillas en el salón, junto a la puerta del patio (como el plano)
+  const cx = 4.14, cz = 20.48;
+  Object.assign(DINING, {
+    piv: { x: cx, z: cz }, long: 'x', x0: 2.25, x1: 7.0, z0: 14.95, z1: 21.62,
+    presets: { plano: [0, 0, 0] },
+  });
+  const pos = {
+    'mesa-comedor': { x: cx, z: cz, w: 0.80, d: 1.60, face: 'e', name: 'Mesa de comedor 160 × 80' },
+    colgante0: { x: cx - 0.40, z: cz }, colgante1: { x: cx + 0.40, z: cz },
+    'silla-o0': { x: cx - 0.35, z: cz - 0.62, face: 's' }, 'silla-o1': { x: cx + 0.35, z: cz - 0.62, face: 's' },
+    'silla-e0': { x: cx - 0.35, z: cz + 0.62, face: 'n' }, 'silla-e1': { x: cx + 0.35, z: cz + 0.62, face: 'n' },
+    'silla-o2': { x: cx - 0.97, z: cz, face: 'e' }, 'silla-e2': { x: cx + 0.97, z: cz, face: 'w' },
+    // ---- salón: dos sofás enfrentados y la tele en la pared oeste (plano); chimenea en la esquina noroeste
+    'tv-mueble': { z: 17.47 }, tv: { z: 17.47 },
+    'sofa-n': { z: 15.96 }, 'sofa-s': { z: 18.97 }, 'mesa-centro-a': { z: 17.47 }, 'alfombra-salon': { z: 17.47 },
+    'sofa-l': { z: 17.47 }, 'mesa-centro-b': { z: 17.47 },
+    'planta-salon2': { x: 6.85, z: 19.40 }, 'planta-salon3': { x: 2.50, z: 20.30 },
+    'cesto-salon': { x: 2.55, z: 18.75 },
+    // ---- dormitorio principal (x 2,175..5,31 · z 26,51..30,418): cama con el cabecero al oeste
+    'cama-d1': { x: 3.175, z: 28.70 }, 'cabecero-d1': { z: 28.70 },
+    'mesita-d1a': { z: 27.67 }, 'mesita-d1b': { z: 29.73 }, 'cuadro-d1': { z: 28.70 }, 'alfombra-d1': { x: 3.6, z: 28.70 },
+    'macrame-d1': { z: 28.70 }, 'galeria-d1': { z: 28.70 },
+    'comoda-d1': { x: 5.08, z: 29.87, w: 0.90 }, 'planta-d1': { x: 2.45, z: 26.80 }, 'biombo-d1': { x: 4.40, z: 30.15 },
+  };
+  for (const it of FURNITURE) if (pos[it.id]) Object.assign(it, pos[it.id]);
+  // ---- dormitorios de la derecha: tabiques y puertas del plano nuevo (dos camas de 90 con el cabecero al norte)
+  for (let i = FURNITURE.length - 1; i >= 0; i--) if (['d3-cama1', 'd3-cama2', 'd3-mesita'].includes(FURNITURE[i].id)) FURNITURE.splice(i, 1);
+  FURNITURE.push(
+    bed('d3-cama1', 'dorm3', 'd3:dos', 8.375, 25.66, 0.90, 1.90, 's'), bed('d3-cama2', 'dorm3', 'd3:dos', 9.88, 25.66, 0.90, 1.90, 's', { throw: 'mustard' }),
+    night('d3-mesita', 'dorm3', 'd3:dos', 9.13, 24.91, 's'),
+  );
+  for (const it of FURNITURE) {
+    if (it.id === 'd4-cama1') Object.assign(it, { x: 8.375, z: 22.76 });
+    if (it.id === 'd4-cama2') Object.assign(it, { x: 9.88, z: 22.76 });
+    if (it.id === 'd4-mesita') Object.assign(it, { x: 9.13, z: 22.01 });
+  }
+
+  // ---- dormitorio / despacho (x 2,175..5,31 · z 23,51..26,41): puertas al pasillo y al patio en la mitad norte
+  for (let i = FURNITURE.length - 1; i >= 0; i--) if (FURNITURE[i].room === 'dorm2') FURNITURE.splice(i, 1);
+  const R = 'dorm2';
+  FURNITURE.push(
+    // doble (como el plano: cama de 150 con el cabecero en la pared del dormitorio principal)
+    bed('d2-cama-db', R, 'd2:doble', 3.75, 25.41, 1.50, 2.00, 'n', { h: 0.60 }),
+    P({ id: 'd2-cabecero', v: 'd2:doble', name: 'Cabecero tapizado', room: R, kind: 'headboard', x: 3.75, z: 26.375, w: 1.60, d: 0.07, h: 1.00, y: 0.25, face: 'n', headboard: true }),
+    night('d2-mes1', R, 'd2:doble', 2.70, 26.20, 'n'), night('d2-mes2', R, 'd2:doble', 4.80, 26.20, 'n'),
+    P({ id: 'd2-comoda', v: 'd2:doble', name: 'Cómoda', room: R, kind: 'sideboard', x: 3.75, z: 23.74, w: 1.10, d: 0.45, h: 0.80, legs: 0.18, face: 's' }),
+    art('d2-cuadro-db', R, 'd2:doble', 3.75, 26.39, 1.35, 1.0, 0.6, 'n'),
+    rug('d2-alf-db', R, 'd2:doble', 3.75, 25.0, 2.0, 1.4),
+    // dos camas de 90
+    bed('d2-cama1', R, 'd2:dos', 2.75, 25.46, 0.90, 1.90, 'n', { throw: 'mustard' }), bed('d2-cama2', R, 'd2:dos', 4.70, 25.46, 0.90, 1.90, 'n'),
+    night('d2-mesita', R, 'd2:dos', 3.72, 26.20, 'n'),
+    // juvenil
+    bed('d2-cama-j', R, 'd2:juvenil', 2.65, 25.46, 0.90, 1.90, 'n', { throw: 'mustard' }),
+    night('d2-mes-j', R, 'd2:juvenil', 3.35, 26.20, 'n'),
+    desk('d2-mesa-j', R, 'd2:juvenil', 5.01, 25.40, 1.20, 'w'), chair('d2-silla-j', R, 'd2:juvenil', 4.38, 25.40, 'e'),
+    shelf('d2-est-j', R, 'd2:juvenil', 3.75, 23.67, 0.80, 's'),
+    rug('d2-alf-j', R, 'd2:juvenil', 3.75, 25.0, 1.6, 1.0),
+    // despacho / estudio
+    desk('d2-mesa-o', R, 'd2:despacho', 5.01, 25.40, 1.40, 'w'), chair('d2-silla-o', R, 'd2:despacho', 4.38, 25.40, 'e'),
+    sofabed('d2-sofa-o', R, 'd2:despacho', 3.20, 25.985, 'n'),
+    { ...shelf('d2-est-o', R, 'd2:despacho', 3.75, 23.68, 0.90, 's'), notStyles: ['industrial'] },
+    P({ id: 'd2-taquilla', v: 'd2:despacho', name: 'Taquilla metálica', room: R, kind: 'locker', x: 3.75, z: 23.71, w: 0.90, d: 0.38, h: 1.80, face: 's', styles: ['industrial'] }),
+    art('d2-cuadro-o', R, 'd2:despacho', 3.20, 26.39, 1.45, 1.0, 0.6, 'n'),
+  );
+
+  // ---- usos por estancia: por defecto, lo que dibuja el plano
+  VARIANTS.d2 = { doble: 'Dormitorio doble (cama 150, como el plano)', dos: 'Dos camas de 90', juvenil: BED_USES.juvenil, despacho: BED_USES.despacho };
+  Object.assign(VARIANT_LABELS, { d2: 'Dormitorio / despacho', d3: 'Dormitorio 3', d4: 'Dormitorio 2' });
+  Object.assign(ROOM_NAMES, { dorm1: 'Dormitorio principal', dorm2: 'Dormitorio / despacho', dorm3: 'Dormitorio 3', dorm4: 'Dormitorio 2' });
+  AVISOS.splice(2, 1, ['ok', '<b>Comedor:</b> mesa de 160 × 80 con 6 sillas junto a la puerta del patio, como el plano. Se puede mover arrastrándola o con «Mesa del comedor».']);
+  AVISOS.push(['warn', '<b>Opción 4:</b> plano definitivo de la promotora (V4 UA19 OP1, noviembre 2026), medido a escala 1:100. El frigorífico no viene dibujado: se propone en columna al final del frente sur de la cocina. Las puertas del vestidor y del baño principal son de 0,60 m, como el plano.']);
 }

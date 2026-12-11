@@ -21,6 +21,7 @@ export const LAYOUTS = [
   { id: 'op1', name: 'Opción 1 · cocina-comedor 19,58 m²', short: 'Opción 1' },
   { id: 'op2', name: 'Opción 2 · cocina 17,42 m² + armarios en el recibidor', short: 'Opción 2' },
   { id: 'op3', name: 'Opción 3 · como la 2 con baño principal más grande', short: 'Opción 3' },
+  { id: 'op4', name: 'Opción 4 · plano definitivo V4 UA19 OP1 (nov. 2026)', short: 'Opción 4' },
 ];
 function pickLayout() {
   const ok = (v) => LAYOUTS.some((l) => l.id === v);
@@ -35,6 +36,7 @@ function pickLayout() {
 export const LAYOUT = pickLayout();
 const ALT = LAYOUT !== 'actual';     // opciones 1 y 2 (comparten casi todo)
 const OP3 = LAYOUT === 'op3';
+const OP4 = LAYOUT === 'op4';     // plano definitivo de la promotora tras los cambios del cliente
 const OP2 = LAYOUT === 'op2' || OP3;   // la opción 3 parte de la 2 (misma cocina y recibidor)
 // opción 3: dormitorio 3 10 cm más corto; vestidor 2,01 m y baño principal 1,70 m con lavabo doble
 const ZV = OP3 ? 27.515 : 27.616, XVB = OP3 ? 8.40 : 8.59;
@@ -55,7 +57,8 @@ const WINDOWS0 = [
   { id: 'v-aseo', room: 'aseo', axis: 'x', a: 0.257, b: 0.857, t0: 18.112, t1: 18.384, type: T.bath, in: [0, -1] },
 ];
 // Corredera del salón al porche: 3,00 m (medida de Fernando; el plano dibuja 2,50), mismo eje
-export const SLIDER = { axis: 'x', a: 3.976, b: 6.976, t0: 14.484, t1: 14.754 };
+// (en la opción 4, la posición del plano definitivo: x 3,81..6,81)
+export const SLIDER = { axis: 'x', a: OP4 ? 3.81 : 3.976, b: OP4 ? 6.81 : 6.976, t0: 14.484, t1: 14.754 };
 
 const winOpen = (id) => { const w = WINDOWS0.find((q) => q.id === id); return [w.a, w.b, 'WIN', w.type]; };
 
@@ -400,19 +403,158 @@ const ROOM_LIGHT_GROUPS1 = [
   ['dorm3', 'Dormitorio 3'], ['bano2', 'Baño'], ['aseo', 'Aseo exterior'],
 ];
 
+// ============================================================================
+//  OPCIÓN 4 · «V4 UA19_OP1.pdf» (Villas del Sur, pre-ejecución, noviembre 2026):
+//  planimetría definitiva tras la modificación del cliente, escala 1:100, medida sobre el
+//  PDF vectorial (28,35 pt por metro). La envolvente coincide con la del plano original
+//  (±1,5 cm), así que las fachadas se conservan; cambian tabiques, puertas y huecos.
+//  - Salón-comedor abierto a la cocina (isla 1,50 × 2,25), preinstalación de chimenea.
+//  - Cocina en L (frente este con fregadero y placa, frente sur) y armarios de 0,60 hacia el recibidor.
+//  - Baño junto al recibidor; dormitorio con salida al patio; dormitorio principal al fondo
+//    con vestidor (armarios a ambos lados) y baño con lavabo doble y ducha.
+//  - Dos dormitorios a la derecha con armario y dos camas de 90.
+// ============================================================================
+const WINDOWS4 = [
+  { id: 'v-cocina-n', room: 'cocina', axis: 'x', a: 8.01, b: 9.61, t0: 14.484, t1: 14.754, type: T.kitchen, in: [0, 1] },
+  { id: 'v-d4', room: 'dorm4', axis: 'z', a: 22.60, b: 23.81, t0: 10.726, t1: 10.996, type: T.dorm, in: [-1, 0] },
+  { id: 'v-d3', room: 'dorm3', axis: 'z', a: 25.50, b: 26.71, t0: 10.726, t1: 10.996, type: T.dorm, in: [-1, 0] },
+  { id: 'v-d1', room: 'dorm1', axis: 'x', a: 3.06, b: 4.26, t0: 30.418, t1: 30.687, type: T.dorm, in: [0, -1] },
+  // ventana de 1,20 m del baño principal (sobre la ducha): antepecho como la de la cocina (estimado)
+  { id: 'v-bp', room: 'bano1', axis: 'x', a: 8.06, b: 9.25, t0: 30.418, t1: 30.687, type: T.kitchen, in: [0, -1] },
+  { id: 'v-b2', room: 'bano2', axis: 'z', a: 22.51, b: 23.10, t0: 1.905, t1: 2.175, type: T.bath, in: [1, 0] },
+  WINDOWS0.find((w) => w.id === 'v-aseo'),
+];
+const winOpen4 = (id) => { const w = WINDOWS4.find((q) => q.id === id); return [w.a, w.b, 'WIN', w.type]; };
+const keepWalls4 = ['e-step', 'e-d2', 'ent-n', 'ent-s', 'ent-w', 'p-nw', 'p-ne', 'p-k2', 'p-sw', 'p-s2', 'p-d4', 'd43-pier-e', 'd32-pier-e',
+  'as-w', 'as-n', 'as-s', 'lv-w', 'lv-n', 'lv-m', 'lv-s'];
+const WALLS4 = [
+  ...WALLS0.filter((w) => keepWalls4.includes(w.id)),
+  // ---------------- fachadas (huecos del plano definitivo) ----------------
+  W('n', 1.905, 14.484, 10.996, 14.754, [[SLIDER.a, SLIDER.b, 0, DS], winOpen4('v-cocina-n')]),
+  W('e-a', 10.726, 14.754, 10.996, 20.345),                                   // la cocina ya no tiene ventana al este
+  W('e-b', 10.726, 21.546, 10.996, 27.785, [winOpen4('v-d4'), winOpen4('v-d3')]),
+  W('s', 1.905, 30.418, 10.126, 30.687, [winOpen4('v-d1'), winOpen4('v-bp')]),
+  W('w', 1.905, 14.754, 2.175, 30.418, [[20.70, 21.60, 0, DE], winOpen4('v-b2'), [23.56, 24.36, 0, DE]]),
+  // ---------------- pilares ----------------
+  W('p-n', 7.07, 14.754, 7.50, 14.92), W('p-k', 10.575, 18.99, 10.726, 20.345),
+  W('p-w1', 2.175, 18.99, 2.34, 19.42), W('p-w2', 2.175, 24.40, 2.34, 24.87), W('p-s1', 6.39, 30.25, 6.82, 30.418),
+  W('d43-pier', 6.51, 24.45, 6.81, 24.86),
+  // ---------------- cocina: frente sur, tabique y armarios hacia el recibidor ----------------
+  W('k-pier', 7.09, 18.82, 7.50, 20.14),
+  W('k-back', 7.50, 19.45, 10.575, 19.54),
+  W('k-fill', 9.946, 19.54, 10.575, 20.075),
+  // ---------------- zona de noche ----------------
+  W('rec-b', 2.175, 21.71, 5.41, 21.80),                                       // recibidor ↔ baño
+  W('pas-n', 5.41, 21.71, 6.41, 21.80, [[5.41, 6.41, 0, DP]]),                  // boca del pasillo (sin puerta en el plano)
+  W('d4-n', 6.41, 21.71, 9.946, 21.80),                                        // recibidor ↔ dormitorio 2
+  W('b-dd', 2.175, 23.40, 5.31, 23.51),                                        // baño ↔ dormitorio / despacho
+  W('dd-d1', 2.175, 26.41, 5.31, 26.51),                                       // dormitorio / despacho ↔ principal
+  W('dist-w', 5.31, 21.80, 5.41, 30.418, [[22.60, 23.31, 0, DP], [23.60, 24.31, 0, DP], [26.60, 27.40, 0, DP], [28.71, 29.32, 0, DP]]),
+  W('dist-e', 6.41, 21.80, 6.51, 27.51, [[23.58, 24.38, 0, DP], [26.60, 27.40, 0, DP]]),
+  W('d4-d3', 6.81, 24.61, 10.726, 24.70),
+  W('d3-d2', 5.41, 27.51, 10.126, 27.60),                                      // fondo del pasillo ↔ vestidor y baño
+  W('v-b', 7.81, 27.60, 7.91, 30.418, [[28.71, 29.32, 0, DP]]),                 // vestidor ↔ baño principal
+];
+const DOORS4 = [
+  ...DOORS0.filter((d) => ['d-entrada', 'd-aseo', 'd-lav', 'd-lav-tr', 'd-trastero'].includes(d.id)),
+  { id: 'd-patio', name: 'Puerta del salón al patio', hinge: [2.175, 21.58], closed: [0, -1], open: [1, 0], L: 0.85, h: DE, frame: [1.905, 20.70, 2.175, 21.60], glass: true },
+  { id: 'd-patio2', name: 'Puerta del dormitorio al patio', hinge: [2.175, 23.58], closed: [0, 1], open: [1, 0], L: 0.78, h: DE, frame: [1.905, 23.56, 2.175, 24.36], glass: true },
+  { id: 'd-bano2', name: 'Puerta del baño', hinge: [5.31, 23.29], closed: [0, -1], open: [-1, 0], L: 0.69, h: DP, frame: [5.31, 22.60, 5.41, 23.31] },
+  { id: 'd-dorm2', name: 'Puerta dormitorio / despacho', hinge: [5.31, 23.62], closed: [0, 1], open: [-1, 0], L: 0.69, h: DP, frame: [5.31, 23.60, 5.41, 24.31] },
+  { id: 'd-dorm1', name: 'Puerta dormitorio principal', hinge: [5.31, 26.62], closed: [0, 1], open: [-1, 0], L: 0.78, h: DP, frame: [5.31, 26.60, 5.41, 27.40] },
+  { id: 'd-dorm4', name: 'Puerta dormitorio 2', hinge: [6.51, 24.36], closed: [0, -1], open: [1, 0], L: 0.78, h: DP, frame: [6.41, 23.58, 6.51, 24.38] },
+  { id: 'd-dorm3', name: 'Puerta dormitorio 3', hinge: [6.51, 27.38], closed: [0, -1], open: [1, 0], L: 0.78, h: DP, frame: [6.41, 26.60, 6.51, 27.40] },
+  { id: 'd-vest', name: 'Puerta del vestidor', hinge: [5.41, 28.73], closed: [0, 1], open: [1, 0], L: 0.59, h: DP, frame: [5.31, 28.71, 5.41, 29.32] },
+  { id: 'd-bano1', name: 'Puerta del baño principal', hinge: [7.91, 28.73], closed: [0, 1], open: [1, 0], L: 0.59, h: DP, frame: [7.81, 28.71, 7.91, 29.32] },
+];
+const WARDROBES4 = [
+  { id: 'a-d4', name: 'Armario dormitorio 2', x0: 6.51, x1: 7.08, z0: 21.80, z1: 23.51, front: 'e', leaves: 2 },
+  { id: 'a-d3', name: 'Armario dormitorio 3', x0: 6.51, x1: 7.08, z0: 24.70, z1: 26.30, front: 'e', leaves: 2 },
+  { id: 'a-vest', name: 'Armarios del vestidor (lado del pasillo)', x0: 5.41, x1: 7.81, z0: 27.60, z1: 28.20, front: 's', leaves: 4 },
+  { id: 'a-vest-s', name: 'Armarios del vestidor (lado de la fachada)', x0: 5.41, x1: 7.81, z0: 29.80, z1: 30.418, front: 'n', leaves: 4, optional: true, bench: true },
+  { id: 'a-rec', name: 'Armarios del recibidor (bajo la cocina)', x0: 7.50, x1: 9.946, z0: 19.54, z1: 20.14, front: 's', leaves: 4 },
+];
+const R_BANO4 = [2.175, 21.80, 5.31, 23.40], R_BANOP4 = [7.91, 27.60, 10.126, 30.418];
+const FLOORS4 = [
+  { kind: 'main', r: [2.175, 14.754, 10.726, 30.418] },
+  { kind: 'main', r: [9.946, 20.517, 10.298, 21.416] },
+  { kind: 'kitchen', r: [7.50, 14.754, 10.726, 19.45] },
+  { kind: 'wet', r: R_BANO4 },
+  { kind: 'wet', r: R_BANOP4 },
+  { kind: 'wet', r: [0.056, 15.760, 1.905, 18.112] },
+  { kind: 'wet', r: [0.056, 25.245, 1.905, 29.245] },
+];
+const TILED4 = [
+  { r: R_BANO4, mat: 'tileB2' },
+  { r: R_BANOP4, mat: 'tileB1' },
+  { r: [0.056, 15.760, 1.905, 18.112], mat: 'tileB2' },
+  { r: [0.056, 25.245, 1.905, 27.195], mat: 'tileB2' },
+];
+const ACCENTS4 = [
+  { name: 'Salón · pared de la TV', r: [2.18, 15.0, 2.30, 18.95] },
+  { name: 'Dormitorio principal · cabecero', r: [2.18, 26.52, 2.30, 30.4] },
+  { name: 'Dormitorio / despacho · cabecero', r: [2.35, 26.29, 5.30, 26.40] },
+  { name: 'Dormitorio 2 · cabecero', r: [7.09, 21.81, 10.72, 21.92] },
+  { name: 'Dormitorio 3 · cabecero', r: [7.09, 24.71, 10.72, 24.82] },
+];
+const LOW_CEILINGS4 = [
+  R_BANO4, R_BANOP4,
+  [5.41, 21.71, 6.41, 27.51],       // pasillo
+  [5.41, 27.60, 7.81, 30.418],      // vestidor
+  [7.50, 14.754, 10.726, 19.45],    // cocina
+  [0.056, 15.760, 1.905, 18.112],
+  [0.056, 25.245, 1.905, 29.245],
+];
+const FASCIAS4 = [
+  [7.49, 14.92, 7.51, 18.82],       // cocina ↔ salón
+  [5.41, 21.71, 6.41, 21.73],       // boca del pasillo
+];
+const ROOMS4 = [
+  { id: 'salon', name: 'Salón-comedor', c: [4.3, 17.6], spawn: [6.6, 20.6, 45], note: '≈ 35 m² (con el comedor)' },
+  { id: 'cocina', name: 'Cocina', c: [9.0, 17.3], spawn: [7.0, 17.3, 270], note: '15,15 m²' },
+  { id: 'vestibulo', name: 'Recibidor', c: [8.2, 20.9], spawn: [9.4, 20.95, 90], note: '≈ 5 m²' },
+  { id: 'distrib', name: 'Pasillo', c: [5.9, 24.6], spawn: [5.9, 22.0, 180], note: '5,71 m²' },
+  { id: 'dorm1', name: 'Dormitorio principal', c: [3.7, 28.5], spawn: [4.8, 27.0, 90], note: '12,25 m²' },
+  { id: 'dorm2', name: 'Dormitorio / despacho', c: [3.7, 25.0], spawn: [4.8, 24.0, 90], note: '9,09 m²' },
+  { id: 'dorm3', name: 'Dormitorio 3', c: [8.6, 26.1], spawn: [6.9, 27.0, 270], note: '11,85 m²' },
+  { id: 'dorm4', name: 'Dormitorio 2', c: [8.6, 23.2], spawn: [6.9, 24.0, 270], note: '11,85 m²' },
+  { id: 'vestidor', name: 'Vestidor', c: [6.6, 29.0], spawn: [5.7, 29.0, 270], note: '6,76 m²' },
+  { id: 'bano1', name: 'Baño principal', c: [9.0, 28.8], spawn: [8.2, 29.0, 270], note: '6,24 m²' },
+  { id: 'bano2', name: 'Baño', c: [3.7, 22.6], spawn: [4.9, 22.95, 90], note: '5,02 m²' },
+  ...ROOMS0.filter((r) => ['aseo', 'lavadero', 'trastero', 'porche', 'jardin', 'patio', 'acceso'].includes(r.id)),
+];
+const SPOTS4 = [
+  ['salon', 3.4, 16.0], ['salon', 5.4, 16.0], ['salon', 3.4, 18.4], ['salon', 5.4, 18.4], ['salon', 6.3, 17.2], ['salon', 4.14, 20.48],
+  ['cocina', 8.0, 15.4], ['cocina', 9.6, 15.4], ['cocina', 8.0, 18.2], ['cocina', 9.6, 18.2],
+  ['pasillo', 6.6, 20.9], ['pasillo', 8.6, 20.9], ['pasillo', 5.9, 22.6], ['pasillo', 5.9, 24.6], ['pasillo', 5.9, 26.6],
+  ['dorm1', 3.7, 28.5], ['dorm2', 3.7, 25.0], ['dorm3', 8.6, 26.1], ['dorm4', 8.6, 23.2],
+  ['bano1', 9.0, 28.8], ['bano2', 3.7, 22.6], ['vestidor', 6.6, 29.0], ['aseo', 1.0, 16.9],
+];
+const GRILLES4 = [
+  [4.4, 15.2, 1.2, 'x'], [6.6, 18.0, 1.2, 'z'],
+  [3.7, 30.0, 0.8, 'x'], [3.7, 23.9, 0.8, 'x'], [9.7, 26.1, 0.8, 'z'], [9.7, 23.2, 0.8, 'z'],
+];
+const ROOM_LIGHT_GROUPS4 = [
+  ['salon', 'Salón-comedor'], ['cocina', 'Cocina'], ['pasillo', 'Recibidor y pasillo'], ['dorm1', 'Dormitorio principal'],
+  ['vestidor', 'Vestidor'], ['bano1', 'Baño principal'], ['dorm2', 'Dormitorio / despacho'], ['dorm4', 'Dormitorio 2'],
+  ['dorm3', 'Dormitorio 3'], ['bano2', 'Baño'], ['aseo', 'Aseo exterior'],
+];
+
 // ---------------------------------------------------------------- exportación según la distribución
-export const WINDOWS = ALT ? WINDOWS1 : WINDOWS0;
-export const WALLS = ALT ? WALLS1 : WALLS0;
-export const DOORS = ALT ? DOORS1 : DOORS0;
-export const WARDROBES = ALT ? WARDROBES1 : WARDROBES0;
-export const FLOORS = ALT ? FLOORS1 : FLOORS0;
-export const TILED = ALT ? TILED1 : TILED0;
-export const ACCENTS = ALT ? ACCENTS1 : ACCENTS0;
-export const LOW_CEILINGS = ALT ? LOW_CEILINGS1 : LOW_CEILINGS0;
-export const FASCIAS = ALT ? FASCIAS1 : FASCIAS0;
-export const ROOMS = ALT ? ROOMS1 : ROOMS0;
-export const SPOTS = ALT ? SPOTS1 : SPOTS0;
-export const LOW_SPOT_ROOMS = ALT ? [...LOW_SPOT_ROOMS0, 'vestidor'] : LOW_SPOT_ROOMS0;
-export const GRILLES = ALT ? GRILLES1 : GRILLES0;
-export const ROOM_LIGHT_GROUPS = ALT ? ROOM_LIGHT_GROUPS1 : ROOM_LIGHT_GROUPS0;
-export const KITCHEN_SOUTH = KS;
+export const WINDOWS = OP4 ? WINDOWS4 : ALT ? WINDOWS1 : WINDOWS0;
+export const WALLS = OP4 ? WALLS4 : ALT ? WALLS1 : WALLS0;
+export const DOORS = OP4 ? DOORS4 : ALT ? DOORS1 : DOORS0;
+export const WARDROBES = OP4 ? WARDROBES4 : ALT ? WARDROBES1 : WARDROBES0;
+export const FLOORS = OP4 ? FLOORS4 : ALT ? FLOORS1 : FLOORS0;
+export const TILED = OP4 ? TILED4 : ALT ? TILED1 : TILED0;
+export const ACCENTS = OP4 ? ACCENTS4 : ALT ? ACCENTS1 : ACCENTS0;
+export const LOW_CEILINGS = OP4 ? LOW_CEILINGS4 : ALT ? LOW_CEILINGS1 : LOW_CEILINGS0;
+export const FASCIAS = OP4 ? FASCIAS4 : ALT ? FASCIAS1 : FASCIAS0;
+export const ROOMS = OP4 ? ROOMS4 : ALT ? ROOMS1 : ROOMS0;
+export const SPOTS = OP4 ? SPOTS4 : ALT ? SPOTS1 : SPOTS0;
+export const LOW_SPOT_ROOMS = OP4 ? [...LOW_SPOT_ROOMS0, 'vestidor'] : ALT ? [...LOW_SPOT_ROOMS0, 'vestidor'] : LOW_SPOT_ROOMS0;
+export const GRILLES = OP4 ? GRILLES4 : ALT ? GRILLES1 : GRILLES0;
+export const ROOM_LIGHT_GROUPS = OP4 ? ROOM_LIGHT_GROUPS4 : ALT ? ROOM_LIGHT_GROUPS1 : ROOM_LIGHT_GROUPS0;
+export const KITCHEN_SOUTH = OP4 ? 18.82 : KS;
+// boca del pasillo de la zona de noche (para la corredera opcional)
+export const HALL_MOUTH = OP4 ? { x0: 5.41, x1: 6.41 } : { x0: 5.326, x1: 6.326 };
