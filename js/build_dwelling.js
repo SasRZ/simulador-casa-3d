@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CFG } from './config.js';
 import {
-  WALLS, WINDOWS, SLIDER, DOORS, WARDROBES, FLOORS, TILED, INTERIOR, CLADDING, CEILINGS, LOW_CEILINGS, FASCIAS,
+  WALLS, WINDOWS, SLIDER, HALL_MOUTH, DOORS, WARDROBES, FLOORS, TILED, INTERIOR, CLADDING, CEILINGS, LOW_CEILINGS, FASCIAS,
   SPOTS, LOW_SPOT_ROOMS, GRILLES, ROOFS, ACCENTS,
 } from './plan.js';
 import { floorMaterial } from './materials.js';
@@ -393,7 +393,7 @@ export function buildHallSlider(ctx) {
   const { M, G } = ctx;
   const grp = new THREE.Group(); grp.name = 'corredera-distribuidor'; grp.visible = false; G.structure.add(grp);
   // Hueco limpio de 1,00 m en la boca del distribuidor, alineado con el muro norte del dormitorio 4
-  const x0 = 5.326, x1 = 6.326, z0 = 21.715, z1 = 21.816, hd = 2.10, top = H.lowCeiling;
+  const x0 = HALL_MOUTH.x0, x1 = HALL_MOUTH.x1, z0 = 21.715, z1 = 21.816, hd = 2.10, top = H.lowCeiling;
   grp.add(worldBox(x0, hd, z0, x1, top, z1, M.wall));                 // dintel hasta el falso techo
   // carril y cajón por la cara del vestíbulo; la hoja abierta queda delante del muro del dormitorio 4
   const zl = z0 - 0.035, L = x1 - x0 + 0.08;

@@ -24,6 +24,7 @@ export function buildKitchen(ctx) {
   const upper = (x0, z0, x1, z1) => g.add(box(x0, K.upperBottom, z0, x1, K.upperTop, z1, front));
   const tall = (x0, z0, x1, z1) => { g.add(box(x0, 0, z0, x1, K.tallH, z1, front)); ctx.colliders.push({ x0, z0, x1, z1 }); };
   const splash = (x0, z0, x1, z1) => g.add(box(x0, top, z0, x1, K.upperBottom, z1, M.tileKitchen));
+  if (LAYOUT === 'op4') { op4Kitchen(ctx, { base, upper, tall, splash, top }); return; }
   if (LAYOUT !== 'actual') { altKitchen(ctx, { base, upper, tall, splash, top }); return; }
 
   // ---- Frente norte (z 14,754..15,35): fregadero bajo la ventana (x 7,926..9,526)
@@ -51,6 +52,34 @@ export function buildKitchen(ctx) {
   base(7.527, 19.474, 9.90, 20.075, 'n');
   splash(7.527, 20.06, 9.90, 20.075);
   upper(7.527, 20.075 - K.upperDepth, 9.90, 20.075);
+}
+
+// Cocina de la opción 4 (plano definitivo V4 UA19 OP1): en L con el frente largo al este
+// (fregadero junto a la esquina norte y placa en el centro), frente sur hasta el pilar y
+// detrás, armarios de 0,60 que se abren al recibidor. La isla de 1,50 × 2,25 va aparte (buildIsland).
+// El frigorífico no está dibujado: se propone una columna al final del frente sur, junto al salón.
+function op4Kitchen(ctx, { base, upper, tall, splash, top }) {
+  const { M, G } = ctx;
+  const K = CFG.kitchen, g = G.kitchen;
+  const xe = 10.13, zs = KITCHEN_SOUTH, zb = 19.45;
+  // ---- frente este (x 10,13..10,726 · z 14,754..18,82)
+  base(xe, 14.754, 10.726, zs, 'w');
+  splash(10.71, 14.754, 10.726, zb);
+  g.add(box(10.22, top - 0.17, 15.20, 10.62, top + 0.002, 15.85, M.inoxDark));        // fregadero
+  g.add(box(10.62, top, 15.50, 10.66, top + 0.30, 15.54, M.chrome), box(10.42, top + 0.27, 15.50, 10.66, top + 0.30, 15.54, M.chrome));
+  g.add(box(xe - 0.012, 0.12, 15.92, xe + 0.002, K.baseH - 0.02, 16.52, M.inox));     // lavavajillas
+  g.add(box(10.18, top, 16.74, 10.68, top + 0.006, 17.33, M.hob));                     // placa
+  g.add(box(xe - 0.012, 0.12, 16.78, xe + 0.002, 0.80, 17.30, M.blackGlass));          // horno bajo la placa
+  g.add(box(10.30, 1.60, 16.69, 10.726, 1.75, 17.38, M.inox));                        // campana
+  g.add(box(10.45, 1.75, 16.94, 10.70, CFG.H.lowCeiling, 17.14, M.inox));
+  upper(10.726 - K.upperDepth, 14.754, 10.726, 16.55);
+  upper(10.726 - K.upperDepth, 17.55, 10.726, zs);
+  // ---- frente sur (z 18,82..19,45): columna del frigorífico junto al pilar y bajos hasta la esquina
+  tall(7.50, zs, 8.15, zb);
+  g.add(box(7.52, 0.05, zs - 0.014, 8.13, K.tallH - 0.05, zs, M.inox));
+  base(8.15, zs, xe, zb, 'n');
+  splash(8.15, zb - 0.015, 10.575, zb);
+  upper(8.15, zb - K.upperDepth, xe, zb);
 }
 
 // Cocina de las opciones 1 y 2 (planta_01 / planta_02): cocina en L con el frente largo al sur
@@ -149,19 +178,21 @@ export function buildIsland(ctx) {
   const { M, G } = ctx;
   const K = CFG.kitchen, top = K.baseH + K.counterT;
   const g = new THREE.Group(); g.name = 'isla'; g.visible = false; G.structure.add(g); G.island = g;
-  const x0 = 8.40, x1 = 9.30, z0 = 16.50, z1 = 18.30;
+  // opción 4: la isla del plano definitivo, 1,50 × 2,25 m (x 7,74..9,24 · z 15,66..17,92), con la barra al oeste
+  const OP4 = LAYOUT === 'op4';
+  const x0 = OP4 ? 7.99 : 8.40, x1 = OP4 ? 9.24 : 9.30, z0 = OP4 ? 15.66 : 16.50, z1 = OP4 ? 17.92 : 18.30;
   g.add(box(x0 + 0.05, 0.10, z0 + 0.05, x1, K.baseH, z1 - 0.05, M.cabinet));      // cuerpo (frente hacia la cocina)
   g.add(box(x0 + 0.08, 0, z0 + 0.08, x1 - 0.06, 0.10, z1 - 0.08, M.cabinetDark)); // zócalo
   g.add(box(x0 - 0.25, K.baseH, z0, x1, top, z1, M.worktop));                     // encimera con vuelo de 25 cm para la barra
   // taburetes
   const seat = new THREE.MeshStandardMaterial({ color: 0x8a6a4a, roughness: 0.6 });
-  [16.90, 17.40, 17.90].forEach((z) => {
-    const st = new THREE.Group(); st.position.set(8.02, 0, z); g.add(st);
+  (OP4 ? [16.19, 16.79, 17.39] : [16.90, 17.40, 17.90]).forEach((z) => {
+    const st = new THREE.Group(); st.position.set(x0 - 0.38, 0, z); g.add(st);
     const s1 = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.17, 0.05, 20), seat); s1.position.y = 0.66; st.add(s1);
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.015, 0.64, 8), M.window); l.position.set(a * 0.12, 0.32, b * 0.12); l.rotation.z = -a * 0.08; l.rotation.x = b * 0.08; st.add(l); });
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.008, 6, 20), M.window); ring.rotation.x = Math.PI / 2; ring.position.y = 0.25; st.add(ring);
     st.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   });
-  ctx.dynColliders.push({ box: { x0: 7.82, z0, x1, z1 }, fn: () => g.visible });
+  ctx.dynColliders.push({ box: { x0: x0 - 0.58, z0, x1, z1 }, fn: () => g.visible });
   ctx.setIsland = (on) => { g.visible = on; };
 }

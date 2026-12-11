@@ -172,7 +172,12 @@ export class UI {
     };
     const PRESETS = DINING.presets;
     [...$('opt-dining').options].forEach((o) => { if (o.value !== 'libre') o.hidden = !PRESETS[o.value]; });
-    if (LAYOUT !== 'actual') {
+    if (LAYOUT === 'op4') {
+      // plano definitivo: isla de 1,50 × 2,25 (visible de entrada), comedor en el salón, sin despensa en la pared este
+      $('row-island').querySelector('input').nextSibling.textContent = ' Isla de cocina 150 × 225 (como el plano)';
+      $('opt-island').checked = true; this.app.ctx.setIsland(true);
+      $('row-vest').hidden = !this.app.ctx.setWardrobeOn?.['a-vest-s'];
+    } else if (LAYOUT !== 'actual') {
       $('opt-dining').querySelector('option[value="plano"]').textContent = 'Como el dibujo (en la cocina)';
       $('row-island').hidden = true;      // la mesa de 6 ocupa el sitio de la isla
       $('row-hall-door').hidden = true;   // en las opciones 1-3 ya hay corredera empotrada en la boca del pasillo
@@ -185,7 +190,7 @@ export class UI {
     $('dining-rot').onclick = () => { const d = this.app.ctx.furn.dining; this.app.ctx.furn.moveDining(undefined, undefined, d.rot + 1); $('opt-dining').value = 'libre'; };
     $('opt-island').onchange = () => {
       const on = $('opt-island').checked; this.app.ctx.setIsland(on);
-      if (on && $('opt-dining').value === 'plano') { $('opt-dining').value = 'oeste'; setDining('oeste'); }
+      if (on && $('opt-dining').value === 'plano' && PRESETS.oeste) { $('opt-dining').value = 'oeste'; setDining('oeste'); }
       this.app.nav.invalidateTargets();
     };
     $('opt-vest').onchange = () => { this.app.ctx.setWardrobeOn?.['a-vest-s']?.($('opt-vest').value === 'armario'); this.app.nav.invalidateTargets(); };
